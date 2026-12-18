@@ -1,34 +1,948 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>معدن چاه گز - ثبت آمار غذا</title>
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#12304a">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="غذای معدن">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
+<meta name="theme-color" content="#12304a"><meta name="description" content="سامانه رسمی ثبت آمار غذای معدن چاه‌گز"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;background:#12304a;font-family:Tahoma,sans-serif}
-iframe{border:0;width:100%;height:100vh;height:100dvh;display:block;background:#f4efe7}
-#off{display:none;position:fixed;inset:0;background:#12304a;color:#fff;text-align:center;padding:40px 20px;line-height:2}
-#off button{margin-top:16px;padding:12px 28px;border:0;border-radius:12px;background:#c27a2c;color:#fff;font-size:17px}
-</style></head><body>
-<iframe id="f" title="سامانه ثبت آمار غذا" allow="clipboard-write"></iframe>
-<div id="off"><h2>اتصال به اینترنت برقرار نیست</h2><p>برای استفاده از سامانه به اینترنت نیاز است.</p><button onclick="location.reload()">تلاش دوباره</button></div>
-<script>
-// ← آدرس /exec دیپلوی وب‌اپ Apps Script را اینجا بگذارید:
-var APP_URL = 'https://script.google.com/macros/s/AKfycbwpG3fGcP_B3oitGViW8cx1Qhf5c61kibqTZVzRL-XB-aDk3__jXrXSTnO9_Go7AF6iMA/exec';
-var f = document.getElementById('f');
-if (/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(APP_URL)) {
-  f.src = APP_URL;
-  window.addEventListener('offline', function(){ document.getElementById('off').style.display = 'block'; });
-  window.addEventListener('online', function(){ document.getElementById('off').style.display = 'none'; location.reload(); });
-} else {
-  document.body.innerHTML = '<div style="color:#fff;padding:40px;text-align:center;line-height:2">آدرس APP_URL در فایل index.html تنظیم نشده است.</div>';
+:root{--navy:#17324d;--navy2:#24476b;--amber:#c27a2c;--amber2:#a1631f;--sand:#f4efe7;--ink:#1f2933;--mute:#667085;--line:#d9d2c6;--ok:#18794e;--err:#b42318}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:"Vazirmatn","B Nazanin","Vazir",Tahoma,sans-serif;background:linear-gradient(180deg,#e9eef4,#f4efe7 45%);color:var(--ink);line-height:1.8}
+button,input,select{font-family:inherit}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;padding:10px 12px;border-bottom:3px solid var(--amber)}
+.top b{flex:1;text-align:center;font-weight:800;font-size:17px}.top small{color:#f0d3a6;font-size:12px;min-width:70px;text-align:left}
+#ham{background:rgba(255,255,255,.14);border:0;color:#fff;font-size:22px;border-radius:10px;width:42px;height:42px;cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 150px}
+.card{background:#fff;border-radius:20px;padding:20px 16px;box-shadow:0 4px 18px rgba(23,50,77,.1)}
+.card h2{margin:0 0 4px;font-size:21px;color:var(--navy);font-weight:800}.sub{margin:0 0 14px;color:var(--mute);font-size:14px}
+.hero{border-radius:14px;overflow:hidden;margin-bottom:12px}.hero svg{display:block;width:100%;height:auto}
+input,select{width:100%;padding:14px;font-size:17px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);margin-bottom:10px}
+input:focus,select:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(194,122,44,.18)}
+.pri,.sec,.dng{display:block;width:100%;padding:15px;font-size:17px;font-weight:800;border-radius:14px;cursor:pointer;margin-top:12px;border:0}
+.pri{background:linear-gradient(180deg,#d28a37,var(--amber2));color:#fff;box-shadow:0 4px 10px rgba(161,99,31,.3)}
+.sec{background:#fff;color:var(--navy);border:2px solid var(--navy)}.dng{background:#fdecea;color:var(--err)}
+.pri:disabled{background:#a8a29a;box-shadow:none}
+.msg{min-height:22px;margin-top:8px;text-align:center;font-size:14px}.err{color:var(--err);font-weight:600}.okc{color:var(--ok)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;text-align:right;padding:15px 14px;background:#fff;border:2px solid var(--line);border-radius:16px;cursor:pointer;color:var(--ink);font-size:16px;transition:.15s}
+.opt:hover,.opt:active,.opt.on{border-color:var(--amber);background:#fff8ee;transform:translateY(-1px)}
+.opt .oi{font-size:30px}.opt .ot b{display:block;color:var(--navy)}.opt .ot small{color:var(--mute);font-size:12px}
+.warn{background:#fdecea;border:2px solid var(--err);color:var(--err);border-radius:14px;padding:12px 14px;font-weight:600;font-size:14px;margin-bottom:14px}
+.meals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.meal{padding:14px 2px;border:2px solid var(--line);border-radius:14px;background:#fff;font-size:15px;font-weight:600;cursor:pointer;color:var(--ink)}
+.meal.on{background:var(--ok);border-color:var(--ok);color:#fff}.meal.off{background:#eee;color:#999;border-style:dashed;cursor:not-allowed;font-size:12px}
+.pcard{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fcfbf9}.pcard b{display:block;color:var(--navy2);margin-bottom:6px}
+.plc{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.gcode{font-size:46px;font-weight:900;letter-spacing:8px;text-align:center;direction:ltr;color:var(--navy2);background:#fcfbf9;border:2px dashed var(--amber2);border-radius:16px;padding:22px 8px;margin:12px 0}
+.dif{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}.dif b{display:inline!important;margin:0!important}.dif .o{color:var(--err);text-decoration:line-through}.dif .n{color:var(--ok);font-weight:800}
+.plb{padding:11px 4px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:15px;font-weight:600;cursor:pointer;color:var(--ink)}
+.plb.on{background:var(--navy2);border-color:var(--navy2);color:#fff}
+.plq{display:block;margin-top:6px;color:#555;font-size:13px}
+.pcard input{margin-bottom:8px}
+#act button{display:block;width:100%;padding:14px;font-size:18px;font-weight:800;color:#fff;background:linear-gradient(180deg,#d28a37,var(--amber2));border:0;border-radius:14px;cursor:pointer;margin:0 auto 8px}
+#act button.dng{background:var(--err);color:#fff}
+#act button:disabled{background:#a8a29a}
+#bmsg{margin:0 auto 6px;max-width:532px}#bmsg:empty{display:none}
+body.adm #act button{max-width:420px}body.adm #bmsg{max-width:1256px}
+.lnk{background:none;border:0;color:var(--navy2);text-decoration:underline;font-size:14px;cursor:pointer;padding:6px}
+.rows div{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px dashed var(--line);font-size:15px}.rows div:last-child{border:0}.rows b{color:var(--navy)}
+.rcpt{border:2px dashed var(--navy2);border-radius:16px;padding:16px;background:#fffdf8;position:relative}
+.rcpt h3{text-align:center;margin:0 0 4px;color:var(--ok);font-size:20px}.rcpt .no{text-align:center;color:var(--mute);font-size:13px;margin-bottom:8px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;background:#fff;border:2px solid var(--line);border-radius:18px;padding:20px 8px;text-align:center;cursor:pointer;font-size:16px;font-weight:800;color:var(--navy);box-shadow:0 2px 8px rgba(23,50,77,.07)}
+.tile i{display:block;font-style:normal;font-size:36px}.tile:active{border-color:var(--amber)}
+.tile em{position:absolute;top:8px;left:8px;background:var(--err);color:#fff;border-radius:20px;min-width:24px;font-style:normal;font-size:12px;padding:0 6px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stat{background:var(--navy);color:#fff;border-radius:14px;text-align:center;padding:10px 2px;font-size:12px}.stat b{display:block;font-size:22px;color:#f0d3a6}
+.chart{display:flex;gap:4px;align-items:flex-end;height:150px;margin:10px 0 4px}
+.col{flex:1;background:none;border:2px solid transparent;border-radius:10px;padding:2px;cursor:pointer;height:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.col.on{border-color:var(--amber);background:#fff8ee}.bars{flex:1;display:flex;align-items:flex-end;gap:2px}
+.bar{flex:1;border-radius:4px 4px 0 0;min-height:3px}.bar.b{background:#e0a21b}.bar.l{background:var(--ok)}.bar.d{background:var(--navy2)}
+.col small{font-size:10px;color:var(--mute)}.leg{display:flex;gap:14px;justify-content:center;font-size:12px;color:var(--mute)}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:4px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:10px}th{background:#eef2f7;color:var(--navy);padding:6px}td{padding:6px;border-bottom:1px solid var(--line);text-align:center}td:first-child,th:first-child{text-align:right}
+.ucard{display:block;width:100%;text-align:right;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer;color:var(--ink)}
+.bdg{display:inline-block;border-radius:20px;padding:0 10px;font-size:12px;background:#eef2f7;color:var(--navy);margin-left:4px}.bdg.r{background:#fdecea;color:var(--err)}.bdg.g{background:#e3f4ea;color:var(--ok)}
+.backbar{position:fixed;bottom:0;left:0;right:0;z-index:15;background:#fff;border-top:1px solid var(--line);padding:8px 14px 12px}
+.backbar button{display:block;max-width:532px;margin:0 auto;width:100%;padding:14px;font-size:18px;font-weight:800;color:#fff;background:var(--navy2);border:0;border-radius:14px;cursor:pointer}
+#dim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30}
+#drawer{position:fixed;top:0;bottom:0;right:0;width:78%;max-width:320px;background:#fff;z-index:31;padding:16px;overflow:auto;box-shadow:-6px 0 20px rgba(0,0,0,.2)}
+#drawer h3{margin:0 0 10px;color:var(--navy)}#drawer button{display:flex;gap:10px;align-items:center;width:100%;padding:13px 10px;background:none;border:0;border-bottom:1px solid #eee;font-size:16px;cursor:pointer;color:var(--ink);text-align:right}
+textarea{width:100%;min-height:140px;padding:14px;font-size:16px;font-family:inherit;border:2px solid var(--line);border-radius:12px;resize:vertical}textarea:focus{outline:none;border-color:var(--amber)}
+.ctr{text-align:center!important}
+#ld{position:fixed;top:0;left:0;right:0;height:4px;z-index:50;background:linear-gradient(90deg,transparent,#f0b35f,transparent) no-repeat;background-size:40% 100%;animation:ld 1s linear infinite}@keyframes ld{from{background-position:-50% 0}to{background-position:160% 0}}
+.cal{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}.dayc{padding:10px 2px;border:2px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font-weight:800;font-size:17px;color:var(--navy);line-height:1.4}.dayc small{display:block;font-weight:400;color:var(--mute);font-size:11px}.dayc.on{background:var(--ok);border-color:var(--ok);color:#fff}.dayc.on small{color:#e6f4ea}.dayc.have{border-style:dashed;border-color:var(--amber)}.dayc.fri small{color:var(--err)}.dayc.fri.on small{color:#fff}
+.card+.card{margin-top:12px}.prog{height:10px;background:#eee;border-radius:8px;overflow:hidden;margin:6px 0}.prog i{display:block;height:100%;background:linear-gradient(90deg,#e0a21b,#18794e)}.bds{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.bd2{padding:6px 12px;border-radius:20px;font-size:13px;background:#eee;color:#999}.bd2.on{background:#fff3d6;color:#8a5a00;font-weight:600}.occ{background:#e3f4ea;border:2px solid var(--ok);color:var(--ok);border-radius:14px;padding:10px;text-align:center;font-weight:800;margin-bottom:10px}.stars button{background:none;border:0;font-size:32px;cursor:pointer;padding:0 3px}.mrow{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line)}.mrow span{font-size:28px}@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+[hidden]{display:none!important}.help p{margin:0 0 10px}.help b{color:var(--navy)}
+@media print{.top,.backbar,#drawer,#dim,.noprint,.chart,.leg{display:none!important}body{background:#fff}.card{box-shadow:none}}
+
+:root{--navy:#12304a;--navy2:#24476b;--r:22px}
+body{font-weight:500;letter-spacing:0}
+.card{border-radius:var(--r);box-shadow:0 6px 22px rgba(18,48,74,.09)}
+.hero2{background:linear-gradient(135deg,#12304a,#2a5278);color:#fff;border-radius:var(--r);padding:18px 18px 16px;box-shadow:0 10px 26px rgba(18,48,74,.28)}
+.hero2 h2{color:#fff;margin:2px 0 4px;font-size:22px;font-weight:800}.hero2 small{color:#f0d3a6;font-size:12.5px}.hero2 p{margin:6px 0 0;font-size:13px;color:#dbe6f1;line-height:1.9}
+.dl{background:#fff;border-radius:var(--r);padding:16px;margin-top:12px;text-align:center;box-shadow:0 6px 22px rgba(18,48,74,.09)}
+.dl small{color:var(--mute);font-size:13px}.dl .t{font-size:36px;font-weight:800;color:var(--ok);direction:ltr;font-variant-numeric:tabular-nums;line-height:1.3}
+.dl .b2{height:8px;border-radius:8px;background:#eceff3;overflow:hidden;margin:8px 0 2px}.dl .b2 i{display:block;height:100%;width:0;background:var(--ok);border-radius:8px;transition:width 1s}
+.dl.w .t{color:var(--amber2)}.dl.w .b2 i{background:var(--amber)}.dl.l .t{color:var(--err)}.dl.l .b2 i{background:var(--err)}
+.dl .pri{margin-top:14px;font-size:18px;border-radius:16px}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.chip{background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 4px 14px rgba(18,48,74,.07)}.chip small{display:block;color:var(--mute);font-size:12px}.chip b{font-size:20px;color:var(--navy)}
+.note{display:flex;gap:8px;align-items:center;width:100%;border:0;border-radius:16px;padding:12px 14px;margin-top:10px;font-weight:700;background:#fff3d6;color:#8a5a00;cursor:pointer;text-align:right;font-size:14px}
+.sec2{margin:18px 6px 8px;font-weight:800;color:var(--navy2);font-size:14px}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mc{background:#fff;border-radius:18px;padding:12px 6px;text-align:center;box-shadow:0 4px 14px rgba(18,48,74,.07);font-size:12.5px;line-height:1.6}.mc i{font-style:normal;font-size:28px;display:block}.mc b{color:var(--navy);display:block;font-size:12px}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.qa .sec{margin:0;padding:13px;font-size:15px;border-radius:16px}
+details.dt{background:#fff;border-radius:18px;padding:12px 14px;margin-top:12px;box-shadow:0 4px 14px rgba(18,48,74,.07)}details.dt summary{font-weight:800;color:var(--navy);cursor:pointer}
+.tiles.t3{grid-template-columns:repeat(3,1fr);gap:9px}.tile.s{padding:14px 4px;font-size:12.5px;border-radius:16px;line-height:1.5}.tile.s i{font-size:27px;margin-bottom:2px}
+
+/* ---- هدر، حالت تست، تصویرسازی ---- */
+.hd{position:sticky;top:0;z-index:20}.hd .top{position:static}
+#tb{background:#6d28d9;color:#fff;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 12px;font-size:13px;font-weight:700}
+#tb button{background:#fff;color:#6d28d9;border:0;border-radius:10px;padding:4px 12px;font-weight:800;cursor:pointer;font-size:13px;white-space:nowrap}
+.art{max-width:230px;margin:0 auto 6px}.art svg{display:block;width:100%;height:auto}
+.rcpt .art{max-width:150px}
+/* ---- ویندوز/مانیتور: پنل مدیریت و آشپزخانه تمام‌عرض ---- */
+@media(min-width:900px){
+body.adm .wrap{max-width:1320px;padding:22px 32px 150px}
+body.adm .backbar button{max-width:1256px}
+body.adm .card{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px;align-content:start;padding:26px 30px}
+body.adm .card>*{grid-column:1/-1;margin-top:0;margin-bottom:0}
+body.adm .card>.pcard,body.adm .card>.ucard{grid-column:auto}
+body.adm .card>.pri,body.adm .card>.sec,body.adm .card>.dng{max-width:420px;justify-self:center;width:100%}
+body.adm .tiles{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}
+body.adm .tiles.t3{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+body.adm .chart{height:280px}
+body.adm .cal{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
+body.adm .opts{grid-template-columns:1fr 1fr}
+body.adm .mgrid{grid-template-columns:repeat(3,1fr)}
+body.adm table{font-size:15px}body.adm td,body.adm th{padding:9px}
+body.adm .top b{font-size:20px}
+body.adm .art{max-width:260px}
 }
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function(){});
-</script></body></html>
+@media print{.hd,#tb{display:none!important}body.adm .card{display:block}}
+
+/* --- اندازه‌ی واکنشگرا: موبایل / تبلت / کامپیوتر / مانیتور بزرگ --- */
+:root{--w:560px}
+@media(min-width:720px){:root{--w:720px}}
+@media(min-width:1024px){:root{--w:940px}body.adm{--w:1320px}}
+@media(min-width:1440px){:root{--w:1180px}}
+@media(min-width:1700px){body.adm{--w:1560px}}
+.wrap,body.adm .wrap{max-width:var(--w)}
+.backbar button,body.adm .backbar button{max-width:calc(var(--w) - 28px)}
+#bmsg,body.adm #bmsg{max-width:calc(var(--w) - 28px)}
+@media(min-width:900px){.opts{grid-template-columns:1fr 1fr}.card{padding:26px 32px}.cal{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.pcard{padding:16px}}
+@media(min-width:900px){body:not(.adm) .tiles{grid-template-columns:repeat(3,1fr)}}
+.card{animation:rise .28s ease both}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.stp{margin-bottom:12px}.stp small{color:var(--mute);font-size:12px}.stp .prog{margin-top:4px}
+.ver{text-align:center;color:var(--mute);font-size:12px;margin:14px 0 6px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.chips2 .sv{background:#eef2f7;border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:14px;cursor:pointer;color:var(--navy)}
+/* --- حالت شب --- */
+body.dark{--ink:#e6e9ee;--mute:#9aa6b6;--line:#34414f;--navy:#0f1f30;background:linear-gradient(180deg,#0f1720,#141c26 45%);color:var(--ink)}
+.dark .card,.dark .pcard,.dark .ucard,.dark .opt,.dark .meal,.dark .plb,.dark .tile,.dark .dayc,.dark .chip,.dark .mc,.dark .stat,.dark #drawer,.dark .backbar,.dark .dt,.dark .rows,.dark .help,.dark .col,.dark .rcpt,.dark .dl,.dark .hero2,.dark .note,.dark .gcode{background:#1b2531!important;color:var(--ink)!important;border-color:var(--line)!important}
+.dark input,.dark select{background:#121a23;color:var(--ink);border-color:var(--line)}
+.dark .sec{background:#1b2531;color:#e6e9ee;border-color:#5b7a99}.dark .dng{background:#3a1d1a;color:#ffb4a9}
+.dark table,.dark td{background:#1b2531;color:var(--ink);border-color:var(--line)}.dark th{background:#243040;color:#e6e9ee}
+.dark .meal.on{background:var(--ok)!important;color:#fff!important}.dark .plb.on,.dark .opt.on,.dark .dayc.on{background:var(--navy2)!important;color:#fff!important;border-color:var(--navy2)!important}
+.dark h2,.dark .rows b,.dark .pcard b,.dark .sec2{color:#f1f3f6!important}.dark .sub,.dark small{color:var(--mute)}.dark .chips2 .sv{background:#243040;color:#e6e9ee}
+.dark .art svg,.dark .hero svg{filter:brightness(.92)}
+.dark .chip b,.dark .mc,.dark .mc b,.dark .stat b,.dark .tile,.dark .ucard,.dark .opt b,.dark .opt small{color:#f1f3f6!important}.dark .warn{background:#3a1d1a!important;color:#ffb4a9!important;border-color:#a3281c!important}.dark .note{background:#3a3217!important;color:#f3d98b!important}.dark .prog{background:#2b3948}.dark .bdg{background:#243040;color:#e6e9ee}
+@media print{body.dark{background:#fff;color:#000}.dark .card,.dark .pcard,.dark table,.dark td,.dark th,.dark .rcpt{background:#fff!important;color:#000!important}}
+</style></head><body>
+<div class="hd"><div class="top"><button id="ham" type="button" aria-label="منو">☰</button><b><span id="lg"></span>معدن چاه گز</b><small id="uname"></small></div><div id="tb" hidden></div></div>
+<div id="ld" hidden></div><div id="dim" hidden></div><aside id="drawer" hidden></aside>
+<div class="wrap"><div id="view"><div class="card">در حال بارگذاری...</div></div><div id="ver" class="ver"></div></div>
+<div class="backbar" id="backbar" hidden><div id="bmsg" class="msg"></div><div id="act"></div><button type="button" id="bk">→ بازگشت</button></div>
+<script>
+(function(){
+var UN=['حراست','نظارت کوشا معدن','شرکت مشارکت','ایمنی کارفرما','مهمان','آزمایشگاه'],UE=['آزمایشگاه','باسکول','حراست','اداری'];
+var CATS=[{k:'کارفرما',ic:'🧑‍💼',d:'با انتخاب واحد',units:UN},{k:'کارفرما (ایمیدرو)',ic:'🏛️',d:'با انتخاب واحد',units:UE},{k:'شرکت',ic:'🏢',d:'ثبت فردی یا نماینده'},{k:'کمتا',ic:'⛏️',d:'ثبت فردی یا نماینده'},{k:'پیمانکار',ic:'👷',d:'ثبت چند نفر با نام',multi:1}];
+var WD=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنج‌شنبه','جمعه','شنبه'];
+var ROLE={EMPLOYER_ADMIN:'مدیر کارفرما',EMPLOYEE:'کاربر',KITCHEN:'آشپزخانه',ADMIN:'مدیر'},ST={ACTIVE:'فعال',PENDING:'در انتظار تأیید',DISABLED:'غیرفعال'};
+var PH=['09190305250','09133771822','09129584482'];
+var S={token:null,me:null},D={},busy=false,stack=[],CLIENT_VER='3.2';
+function $(i){return document.getElementById(i);}
+function fa(n){return String(n).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.charAt(d);});}
+function en(s){return String(s==null?'':s).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);}).replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);});}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function btn(c,t,f){var b=el('button',c,t);b.type='button';b.onclick=f;return b;}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v);}catch(e){}return null;}
+function catMeta(k){for(var i=0;i<CATS.length;i++)if(CATS[i].k===k)return CATS[i];return null;}
+function V(){return $('view');}
+function confirmBtn(cls,l1,l2,fn){var armed=0,t,b=btn(cls,l1,function(){if(!armed){armed=1;b.textContent=l2;t=setTimeout(function(){armed=0;b.textContent=l1;},4000);return;}clearTimeout(t);armed=0;b.textContent=l1;fn(b);});return b;}
+function csvDl(name,rows){var t='\ufeff'+rows.map(function(r){return r.map(function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',');}).join('\r\n');
+  try{var b=new Blob([t],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);document.body.removeChild(a);},600);}catch(e){err('دانلود در این مرورگر ممکن نیست.');}}
+function applyDisplay(){var th=store('theme')||'auto',dark=th==='dark'||(th==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches),fs=Number(store('fs'))||1;document.body.classList.toggle('dark',dark);document.body.style.zoom=fs;}
+function displaySettings(){
+  D.th=store('theme')||'auto';D.fsz=String(Number(store('fs'))||1);
+  page('تنظیمات نمایش','انتخاب شما روی همین دستگاه ذخیره می‌شود.',[el('div','sec2','🌓 پوسته'),choices([['auto','خودکار (مثل تنظیم دستگاه)','🌗'],['light','روشن','☀️'],['dark','شب','🌙']],'th',function(v){store('theme',v);applyDisplay();displaySettings();}),
+    el('div','sec2','🔠 اندازه‌ی متن'),choices([['0.9','کوچک','🔹'],['1','معمولی','🔸'],['1.15','بزرگ','🔶'],['1.3','خیلی بزرگ','🟧']],'fsz',function(v){store('fs',v);applyDisplay();displaySettings();})],null);
+}
+function savedKey(){return 'sn_'+(S.me&&S.me.phone);}
+function getSaved(){try{return JSON.parse(store(savedKey())||'[]');}catch(e){return [];}}
+function saveNames(l){if(!catMeta(S.me.category).multi&&D.mode!=='rep')return;var cur=getSaved();l.forEach(function(x){if(!x.guest&&x.name!==S.me.name&&cur.indexOf(x.name)<0)cur.push(x.name);});store(savedKey(),JSON.stringify(cur.slice(-80)));}
+var STEPS={guestGate:1,ordWho:1,ordSelf:1,ordNames:2,ordMeals:3,ordGuests:4,ordDates:5,ordReview:6};
+function stepNode(n){var w=el('div','stp');w.appendChild(el('small',null,'مرحله '+fa(n)+' از '+fa(6)));var b=el('div','prog'),i=el('i');i.style.width=Math.round(n/6*100)+'%';b.appendChild(i);w.appendChild(b);return w;}
+
+/* ---- تصویرسازی (SVG داخلی) ---- */
+var N='#12304a',N2='#24476b',AM='#c27a2c',Y='#e0a21b',G='#18794e',SD='#f4efe7',W='#fff',LN='#d9d2c6',GR='#667085';
+function svg(x){return '<svg viewBox="0 0 240 110" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><ellipse cx="120" cy="102" rx="78" ry="5" fill="'+N+'" opacity=".1"/>'+x+'</svg>';}
+function star(cx,cy,r,f){var p=[];for(var i=0;i<10;i++){var a=Math.PI/5*i-Math.PI/2,q=i%2?r*.45:r;p.push((cx+q*Math.cos(a)).toFixed(1)+','+(cy+q*Math.sin(a)).toFixed(1));}return '<polygon points="'+p.join(' ')+'" fill="'+f+'"/>';}
+function rowsArt(){var o='';[38,56,74].forEach(function(y){o+='<circle cx="94" cy="'+y+'" r="7" fill="'+G+'"/><path d="M90.5 '+y+'l2.6 2.8l5-5.6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="108" y="'+(y-3)+'" width="'+(y===56?34:46)+'" height="6" rx="3" fill="'+LN+'"/>';});return o;}
+function calArt(){var o='',k=0;[52,66,80].forEach(function(y,r){[88,104,120,136,152].forEach(function(x,c){var on=(r*5+c)%4===1;o+='<circle cx="'+x+'" cy="'+y+'" r="4.5" fill="'+(on?G:LN)+'"/>';});});return o;}
+var ART={
+hero:`<svg viewBox="0 0 800 300" role="img" aria-label="نمای معدن روباز" preserveAspectRatio="xMidYMid slice"> <defs> <linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"> <stop offset="0" stop-color="#1c3a5a"/> <stop offset=".55" stop-color="#6f8fae"/> <stop offset="1" stop-color="#f0c48e"/> </linearGradient> <linearGradient id="hgnd" x1="0" y1="0" x2="0" y2="1"> <stop offset="0" stop-color="#c79a63"/> <stop offset="1" stop-color="#9a6e3f"/> </linearGradient> <linearGradient id="hsun" x1="0" y1="0" x2="0" y2="1"> <stop offset="0" stop-color="#fff1d0"/><stop offset="1" stop-color="#f7c982"/> </linearGradient> </defs> <rect width="800" height="300" fill="url(#hsky)"/> <circle cx="610" cy="168" r="42" fill="url(#hsun)" opacity=".95"/> <!-- far hills --> <polygon points="0,200 70,160 150,190 240,140 330,185 420,150 520,195 620,150 720,185 800,160 800,300 0,300" fill="#7b6a73" opacity=".85"/> <polygon points="0,225 110,185 210,215 320,175 430,215 540,180 650,215 760,185 800,200 800,300 0,300" fill="#8e6f5b"/> <!-- ground --> <rect x="0" y="228" width="800" height="72" fill="url(#hgnd)"/> <!-- terraced open pit --> <path d="M60 232 L520 232 L468 252 L112 252 Z" fill="#b58452"/> <path d="M112 252 L468 252 L432 268 L148 268 Z" fill="#94653a"/> <path d="M148 268 L432 268 L402 281 L178 281 Z" fill="#775129"/> <path d="M178 281 L402 281 L382 291 L198 291 Z" fill="#5d3f20"/> <path d="M60 232 L520 232" stroke="#e5c08a" stroke-width="2.5"/> <path d="M112 252 L468 252" stroke="#d6a96e" stroke-width="2"/> <path d="M148 268 L432 268" stroke="#c39556" stroke-width="2"/> <!-- haul ramp --> <path d="M520 232 L560 232 L430 268 L402 268 Z" fill="#a47445" opacity=".9"/> <!-- haul truck --> <g transform="translate(246,232)"> <polygon points="0,-8 56,-8 66,-32 18,-32" fill="#e0a21b"/> <rect x="52" y="-26" width="22" height="18" fill="#e0a21b"/> <rect x="58" y="-23" width="12" height="9" fill="#cfe3f1"/> <rect x="0" y="-8" width="76" height="8" fill="#3a3f46"/> <circle cx="16" cy="2" r="9" fill="#23272c"/><circle cx="16" cy="2" r="4" fill="#8b929a"/> <circle cx="58" cy="2" r="9" fill="#23272c"/><circle cx="58" cy="2" r="4" fill="#8b929a"/> </g> <!-- crusher plant with conveyor --> <g> <rect x="640" y="168" width="50" height="62" fill="#4b5865"/> <polygon points="634,168 696,168 665,140" fill="#33404c"/> <rect x="652" y="182" width="12" height="14" fill="#f0c48e"/> <line x1="640" y1="196" x2="560" y2="226" stroke="#33404c" stroke-width="7"/> <line x1="690" y1="186" x2="752" y2="214" stroke="#33404c" stroke-width="7"/> <polygon points="718,230 800,230 760,196" fill="#8a6a4c"/> </g> <!-- power poles --> <g stroke="#2d3742" stroke-width="2.5"> <line x1="40" y1="190" x2="40" y2="232"/><line x1="30" y1="196" x2="50" y2="196"/> <line x1="578" y1="206" x2="578" y2="232"/><line x1="570" y1="210" x2="586" y2="210"/> </g> <path d="M40 196 Q300 214 578 210" stroke="#2d3742" stroke-width="1.2" fill="none"/> </svg>`,
+food:svg('<circle cx="120" cy="62" r="38" fill="'+W+'" stroke="'+LN+'" stroke-width="4"/><circle cx="120" cy="62" r="28" fill="#f7ecd9"/><path d="M96 68q24-32 48 0z" fill="#fffaf0" stroke="#eadcc2"/><rect x="95" y="58" width="50" height="5" rx="2.5" fill="'+AM+'"/><circle cx="104" cy="60.5" r="4.5" fill="#a1631f"/><circle cx="120" cy="60.5" r="4.5" fill="#a1631f"/><circle cx="136" cy="60.5" r="4.5" fill="#a1631f"/><circle cx="110" cy="73" r="4" fill="#d6402e"/><circle cx="131" cy="74" r="3.5" fill="'+G+'"/><path d="M68 34v14q0 6 4 6t4-6V34M72 54v38" stroke="'+GR+'" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="172" cy="46" rx="8" ry="12" fill="'+GR+'"/><rect x="170" y="56" width="4" height="36" rx="2" fill="'+GR+'"/><path d="M110 22q-5-6 0-12M122 20q-5-6 0-12M134 22q-5-6 0-12" stroke="'+Y+'" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>'),
+cal:svg('<rect x="72" y="20" width="96" height="76" rx="12" fill="'+W+'" stroke="'+LN+'" stroke-width="3"/><path d="M72 32a12 12 0 0 1 12-12h72a12 12 0 0 1 12 12v10H72z" fill="'+N+'"/><rect x="92" y="12" width="6" height="16" rx="3" fill="'+Y+'"/><rect x="142" y="12" width="6" height="16" rx="3" fill="'+Y+'"/>'+calArt()),
+place:svg('<rect x="52" y="58" width="38" height="38" rx="3" fill="'+N2+'"/><rect x="60" y="66" width="7" height="7" fill="#cfe3f1"/><rect x="74" y="66" width="7" height="7" fill="#cfe3f1"/><rect x="60" y="80" width="7" height="7" fill="#cfe3f1"/><rect x="74" y="80" width="7" height="7" fill="#cfe3f1"/><rect x="150" y="46" width="40" height="50" rx="3" fill="'+AM+'"/><rect x="158" y="54" width="8" height="8" fill="#fff3d6"/><rect x="174" y="54" width="8" height="8" fill="#fff3d6"/><rect x="158" y="70" width="8" height="8" fill="#fff3d6"/><rect x="174" y="70" width="8" height="8" fill="#fff3d6"/><path d="M120 12a22 22 0 0 0-22 22c0 18 22 44 22 44s22-26 22-44a22 22 0 0 0-22-22z" fill="#d6402e"/><circle cx="120" cy="34" r="8" fill="#fff"/><path d="M40 97h160" stroke="'+LN+'" stroke-width="3" stroke-linecap="round"/>'),
+ok:svg('<circle cx="120" cy="54" r="36" fill="'+G+'"/><path d="M102 54l13 13 25-27" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="58" y="24" width="8" height="8" rx="2" fill="'+Y+'" transform="rotate(20 62 28)"/><rect x="172" y="30" width="8" height="8" rx="2" fill="#d6402e" transform="rotate(-15 176 34)"/><circle cx="64" cy="76" r="4" fill="'+AM+'"/><circle cx="178" cy="78" r="4" fill="'+N2+'"/><rect x="186" y="56" width="6" height="6" rx="1.5" fill="'+Y+'"/><rect x="48" y="52" width="6" height="6" rx="1.5" fill="'+G+'"/>'),
+stars:svg('<rect x="52" y="24" width="136" height="60" rx="14" fill="'+W+'" stroke="'+LN+'" stroke-width="3"/><path d="M96 84l-10 14l22-14z" fill="'+W+'" stroke="'+LN+'" stroke-width="3" stroke-linejoin="round"/><rect x="90" y="80" width="20" height="6" fill="'+W+'"/>'+star(80,54,13,Y)+star(100,54,13,Y)+star(120,54,13,Y)+star(140,54,13,Y)+star(160,54,13,LN)),
+admin:svg('<rect x="64" y="16" width="84" height="80" rx="10" fill="'+W+'" stroke="'+LN+'" stroke-width="3"/><rect x="92" y="10" width="28" height="14" rx="6" fill="'+N+'"/>'+rowsArt().replace(/cx="94"/g,'cx="80"').replace(/x="108"/g,'x="94"').replace(/M90.5/g,'M76.5')+'<path d="M178 30l24 9v18c0 17-11 28-24 34c-13-6-24-17-24-34V39z" fill="'+AM+'"/><path d="M168 58l8 8l14-15" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+kitchen:svg('<path d="M94 50a17 17 0 0 1 3-33a20 20 0 0 1 46 0a17 17 0 0 1 3 33z" fill="'+W+'" stroke="'+LN+'" stroke-width="3"/><rect x="96" y="44" width="48" height="9" fill="#eef2f7"/><rect x="82" y="58" width="76" height="38" rx="8" fill="'+N2+'"/><rect x="74" y="55" width="92" height="8" rx="4" fill="'+N+'"/><rect x="60" y="68" width="16" height="6" rx="3" fill="'+GR+'"/><rect x="164" y="68" width="16" height="6" rx="3" fill="'+GR+'"/><circle cx="104" cy="78" r="5" fill="'+Y+'"/><circle cx="120" cy="82" r="5" fill="#fff3d6"/><circle cx="136" cy="78" r="5" fill="'+Y+'"/>'),
+truck:svg('<rect x="40" y="38" width="98" height="46" rx="6" fill="'+AM+'"/><circle cx="90" cy="61" r="14" fill="#fff"/><circle cx="90" cy="61" r="9" fill="#f7ecd9"/><path d="M138 50h28l18 18v16h-46z" fill="'+N2+'"/><path d="M146 56h15l10 11h-25z" fill="#cfe3f1"/><circle cx="72" cy="88" r="11" fill="#23272c"/><circle cx="72" cy="88" r="4" fill="#8b929a"/><circle cx="162" cy="88" r="11" fill="#23272c"/><circle cx="162" cy="88" r="4" fill="#8b929a"/><path d="M14 54h18M8 64h24M18 74h14" stroke="'+LN+'" stroke-width="3" stroke-linecap="round"/>'),
+menu:svg('<rect x="68" y="12" width="104" height="86" rx="9" fill="'+W+'" stroke="'+N+'" stroke-width="4"/><rect x="82" y="24" width="76" height="9" rx="4.5" fill="'+AM+'"/><circle cx="86" cy="50" r="3.5" fill="'+G+'"/><rect x="96" y="47" width="52" height="6" rx="3" fill="'+LN+'"/><circle cx="86" cy="65" r="3.5" fill="'+G+'"/><rect x="96" y="62" width="40" height="6" rx="3" fill="'+LN+'"/><circle cx="86" cy="80" r="3.5" fill="'+G+'"/><rect x="96" y="77" width="58" height="6" rx="3" fill="'+LN+'"/>'),
+trophy:svg('<path d="M94 20h52v28a26 26 0 0 1-52 0z" fill="'+Y+'"/><path d="M94 28H78q0 24 20 26M146 28h16q0 24-20 26" stroke="'+Y+'" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="114" y="72" width="12" height="12" fill="#a1631f"/><rect x="96" y="84" width="48" height="12" rx="4" fill="'+N+'"/>'+star(120,44,13,'#fff8e1')),
+idea:svg('<circle cx="120" cy="46" r="28" fill="'+Y+'"/><path d="M110 56l6-14l4 8l4-8l6 14" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="106" y="72" width="28" height="12" rx="4" fill="'+GR+'"/><rect x="110" y="86" width="20" height="7" rx="3.5" fill="'+GR+'"/><path d="M120 6v8M72 22l6 6M168 22l-6 6M60 48h8M172 48h8" stroke="'+Y+'" stroke-width="4" stroke-linecap="round"/>'),
+phone:svg('<rect x="92" y="8" width="56" height="92" rx="11" fill="'+N+'"/><rect x="98" y="20" width="44" height="64" rx="4" fill="#cfe3f1"/><circle cx="120" cy="92" r="3" fill="#fff"/><circle cx="120" cy="52" r="15" fill="'+G+'"/><path d="M113 46q-2 9 7 15q4-1 6-4l-4-4q-2 1-4-1q-2-2-1-4z" fill="#fff"/><path d="M60 40q-8 14 0 28M50 32q-14 22 0 44M180 40q8 14 0 28M190 32q14 22 0 44" stroke="'+Y+'" stroke-width="3" fill="none" stroke-linecap="round"/>'),
+book:svg('<path d="M120 26q-30-12-60-4v64q30-8 60 4z" fill="'+W+'" stroke="'+N+'" stroke-width="3" stroke-linejoin="round"/><path d="M120 26q30-12 60-4v64q-30-8-60 4z" fill="#fff8ee" stroke="'+N+'" stroke-width="3" stroke-linejoin="round"/><path d="M74 38q16-3 32 2M74 50q16-3 32 2M74 62q16-3 32 2M134 40q16-5 32-2M134 52q16-5 32-2M134 64q16-5 32-2" stroke="'+LN+'" stroke-width="3" fill="none" stroke-linecap="round"/>'),
+chart:svg('<path d="M56 94h132" stroke="'+LN+'" stroke-width="3" stroke-linecap="round"/><rect x="66" y="58" width="18" height="36" rx="3" fill="'+Y+'"/><rect x="92" y="40" width="18" height="54" rx="3" fill="'+G+'"/><rect x="118" y="52" width="18" height="42" rx="3" fill="'+N2+'"/><rect x="144" y="28" width="18" height="66" rx="3" fill="'+G+'"/><rect x="170" y="46" width="18" height="48" rx="3" fill="'+Y+'"/><path d="M66 46L100 28L128 38L158 14L182 30" stroke="'+AM+'" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+users:svg([84,120,156].map(function(x,i){var c=[AM,N2,G][i];return '<circle cx="'+x+'" cy="40" r="12" fill="#f1c9a5"/><path d="M'+(x-12)+' 36a12 12 0 0 1 24 0z" fill="'+Y+'"/><path d="M'+(x-20)+' 90q0-30 20-30t20 30z" fill="'+c+'"/>';}).join('')),
+user:svg('<path d="M82 98q0-30 38-30t38 30z" fill="'+AM+'"/><rect x="116" y="68" width="8" height="30" fill="'+SD+'"/><circle cx="120" cy="46" r="20" fill="#f1c9a5"/><path d="M98 44a22 22 0 0 1 44 0z" fill="'+Y+'"/><rect x="94" y="42" width="52" height="6" rx="3" fill="#cf8f10"/><rect x="113" y="20" width="14" height="9" rx="3" fill="#cf8f10"/><circle cx="112" cy="52" r="2" fill="'+N+'"/><circle cx="128" cy="52" r="2" fill="'+N+'"/><path d="M113 60q7 5 14 0" stroke="'+N+'" stroke-width="2" fill="none" stroke-linecap="round"/>'),
+tray:svg('<rect x="70" y="16" width="100" height="80" rx="10" fill="'+W+'" stroke="'+LN+'" stroke-width="3"/><rect x="100" y="10" width="40" height="14" rx="6" fill="'+N+'"/>'+rowsArt().replace(/cx="94"/g,'cx="88"').replace(/x="108"/g,'x="102"').replace(/M90.5/g,'M84.5')),
+lock:svg('<path d="M96 52V40a24 24 0 0 1 48 0v12" stroke="'+GR+'" stroke-width="9" fill="none" stroke-linecap="round"/><rect x="82" y="50" width="76" height="46" rx="10" fill="'+AM+'"/><circle cx="120" cy="68" r="7" fill="'+N+'"/><rect x="117" y="70" width="6" height="16" rx="3" fill="'+N+'"/>'),
+test:svg('<path d="M104 12h32v28l26 46a8 8 0 0 1-7 12H85a8 8 0 0 1-7-12l26-46z" fill="#eef2ff" stroke="'+N+'" stroke-width="3" stroke-linejoin="round"/><path d="M90 66h60l12 22a6 6 0 0 1-5 9H83a6 6 0 0 1-5-9z" fill="#7c3aed" opacity=".85"/><circle cx="108" cy="78" r="4" fill="#fff" opacity=".8"/><circle cx="128" cy="84" r="3" fill="#fff" opacity=".8"/><circle cx="120" cy="52" r="3" fill="#7c3aed"/><circle cx="127" cy="42" r="2" fill="#7c3aed"/><rect x="100" y="8" width="40" height="7" rx="3.5" fill="'+N+'"/>'),
+install:svg('<rect x="88" y="8" width="64" height="94" rx="12" fill="'+N+'"/><rect x="95" y="20" width="50" height="66" rx="4" fill="'+SD+'"/><rect x="104" y="28" width="32" height="32" rx="8" fill="'+AM+'"/><path d="M110 52l6-10l4 6l4-4l6 8z" fill="'+N+'"/><circle cx="120" cy="74" r="9" fill="'+G+'"/><path d="M120 69v8M116 74l4 4l4-4" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="120" cy="94" r="3" fill="#fff"/>')
+};
+var ARTBY=[[/✅|انجام شد|ممنون|کامل شد/,'ok'],[/^تست پنل|حالت تست/,'test'],[/^نصب اپ/,'install'],[/^پنل آشپزخانه/,'kitchen'],[/^پنل مدیر/,'admin'],[/^برگه تحویل/,'truck'],[/^گزارش/,'chart'],[/برترین/,'trophy'],[/^منوی غذا/,'menu'],[/امتیاز/,'stars'],[/^پیشنهادات/,'idea'],[/^پشتیبانی/,'phone'],[/^راهنما/,'book'],[/^ثبت‌های من|^حذف ثبت|^بررسی نهایی/,'tray'],[/وعده/,'food'],[/روز/,'cal'],[/کجا تحویل/,'place'],[/رمز/,'lock'],[/نماینده|نفرات|کاربران|ثبت‌نام‌ها|تغییر مشخصات|چه کسی/,'users'],[/شماره همراه|دسته|نام|واحد|حضور|خوابگاهی|ویرایش/,'user']];
+function artFor(t){for(var i=0;i<ARTBY.length;i++)if(ARTBY[i][0].test(t))return ARTBY[i][1];return '';}
+function artNode(k){var d=el('div','art');d.innerHTML=ART[k]||'';return d;}
+var LOGO='<svg viewBox="0 0 32 32" width="26" height="26" style="vertical-align:-6px;margin-left:6px" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#c27a2c"/><path d="M3 26l9-13l5 7l4-5l8 11z" fill="#12304a"/><circle cx="23" cy="9" r="3.5" fill="#f0d3a6"/></svg>';
+(function(){var l=document.getElementById('lg');if(l)l.innerHTML=LOGO;})();
+function lbl(x){return x==='شرکت'?'شرکت (بهاوند باراد)':x;}
+function isAdm(){return S.me.role==='ADMIN'||S.me.role==='EMPLOYER_ADMIN';}
+function goHome(){start(S.me);}
+var MN={b:'صبحانه',l:'ناهار',d:'شام'};
+var PL=[['سلف سایت','سلف سایت (بالا)','🏢','کارگاه و سایت، قسمت اداری'],['سلف معدن','سلف معدن','⛏️','داخل خود معدن، محل کار و استخراج']];
+function placeNode(after){return choices(PL,'place',after);}
+function err(t){var a=$('act'),b=$('bmsg'),m=$('m');if(a&&a.firstChild&&b){b.className='msg err';b.textContent=t;if(m)m.textContent='';}else if(m){m.className='msg err';m.textContent=t;}}
+/* ---- سرور ---- */
+var nav=0,pend=0;
+function api(a,p,ok,fail,re){
+  var n=nav;pend++;$('ld').hidden=false;
+  var done=function(){pend--;if(pend<=0){pend=0;$('ld').hidden=true;}};
+  fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:a,token:S.token||'',payload:p||{}})})
+  .then(function(res){if(!res.ok)throw new Error('HTTP '+res.status);return res.json();})
+  .then(function(r){
+    done();if(n!==nav){busy=false;return;}
+    if(r&&r.ok)ok(r.data);
+    else{var msg=(r&&r.error)||'خطا در انجام عملیات.';
+      if(r&&r.code==='AUTH'&&a!=='login'&&a!=='resume'){
+        if(!re&&!S.test&&store('rt')){doResume(function(){api(a,p,ok,fail,1);},function(){lost(msg);});return;}
+        lost(msg);return;}
+      fail(msg);}
+  }).catch(function(){done();if(n!==nav){busy=false;return;}fail('ارتباط با سرور برقرار نشد. اینترنت را بررسی کنید.');});
+}
+function doResume(okf,failf){api('resume',{rt:store('rt')},function(d){S.token=d.token;store('token',d.token);if(d.rt)store('rt',d.rt);if(d.me)S.me=d.me;okf(d);},function(m){if(!/ارتباط با سرور/.test(m||''))store('rt',null);failf(m);});}
+function lost(m){if(S.test&&S.real){S.token=S.real.token;S.me=S.real.me;S.real=null;S.test=false;S.tdesc='';busy=false;buildMenu();tbar();start(S.me);return;}S.test=false;S.real=null;S.token=null;S.me=null;store('token',null);busy=false;buildMenu();root(welcome);setTimeout(function(){err(m);},0);}
+/* ---- ناوبری ---- */
+function barSync(){var a=$('act').firstChild,two=stack.length>=2,bb=$('backbar');$('bk').hidden=!two;bb.hidden=!(a||two);var w=document.querySelector('.wrap');if(w)w.style.paddingBottom=bb.hidden?'24px':(bb.offsetHeight+40)+'px';}
+function run(f){nav++;$('act').innerHTML='';$('bmsg').textContent='';f();window.scrollTo(0,0);barSync();closeMenu();}
+function go(f){if(stack[stack.length-1]===f){run(f);return;}stack.push(f);run(f);}
+function swap(f){if(stack.length)stack[stack.length-1]=f;else stack.push(f);run(f);}
+function homeFn(){var m=S.me;if(!m)return welcome;if(isAdm())return adminHome;if(m.role==='KITCHEN')return kitchenHome;return m.profileDone?home:foodHome;}
+function menuGo(f){D={};var h=homeFn();stack=(f===h)?[]:[h];go(f);}
+function root(f){stack=[];go(f);}
+function back(){if(stack.length>1){stack.pop();run(stack[stack.length-1]);}}
+$('bk').onclick=back;
+/* ---- صفحه ---- */
+function page(t,sub,body,label,next){
+  var v=V();v.innerHTML='';var c=el('div','card');var sn=!D.edit&&!D.del&&STEPS[(stack[stack.length-1]||{}).name];if(sn)c.appendChild(stepNode(sn));var ak=artFor(t);if(ak)c.appendChild(artNode(ak));c.appendChild(el('h2',null,t));
+  if(sub)c.appendChild(el('p','sub',sub));
+  [].concat(body||[]).forEach(function(n){c.appendChild(n);});
+  var m=el('div','msg');m.id='m';c.appendChild(m);
+  var act=$('act');act.innerHTML='';$('bmsg').textContent='';
+  if(next){var b=btn('pri',label||'تأیید و ادامه',function(){if(!busy)next(b);});act.appendChild(b);}
+  v.appendChild(c);barSync();return c;
+}
+function info(t,x,l,f){page(t,x,[],l,f);}
+function inp(k,ph,type,dir){var i=el('input');i.type=type||'text';i.placeholder=ph||'';i.value=D[k]||'';if(dir)i.dir=dir;i.oninput=function(){D[k]=i.value;};return i;}
+function choices(list,k,after){
+  var g=el('div','opts');
+  list.forEach(function(o){
+    var b=el('button','opt'+(D[k]===o[0]?' on':''));b.type='button';
+    b.appendChild(el('span','oi',o[2]||''));var t=el('span','ot');t.appendChild(el('b',null,o[1]));if(o[3])t.appendChild(el('small',null,o[3]));b.appendChild(t);
+    b.onclick=function(){D[k]=o[0];after(o[0]);};g.appendChild(b);
+  });return g;
+}
+function rows(list){var r=el('div','rows');list.forEach(function(x){var d=el('div');d.appendChild(el('span',null,x[0]));d.appendChild(el('b',null,x[1]));r.appendChild(d);});return r;}
+/* ---- منو ---- */
+function closeMenu(){$('drawer').hidden=true;$('dim').hidden=true;}
+$('ham').onclick=function(){$('drawer').hidden=false;$('dim').hidden=false;};$('dim').onclick=closeMenu;
+function buildMenu(){
+  var m=S.me,r=m&&m.role,it=[],d=$('drawer');
+  if(m){
+    if(r==='KITCHEN')it.push(['🍳','پنل آشپزخانه',kitchenHome]);
+    else{
+      if(r==='ADMIN')it.push(['🍳','پنل آشپزخانه',kitchenHome]);
+      if(isAdm())it.push(['🛠️','پنل مدیریت',adminHome]);else it.push(['🏠','صفحه اصلی',goHome]);
+      it.push(['🍽️',isAdm()?'ثبت غذای من':'ثبت غذا',foodHome]);it.push(['🧑‍🤝‍🧑','ثبت مهمان',guestStart]);it.push(['🗂️','ثبت‌های من',myOrders]);it.push(['⭐','امتیاز وعده‌های من',rateMeals]);it.push(['👤','تغییر مشخصات',pEdit]);
+    }
+    it.push(['🔑','تغییر رمز عبور',cp1]);
+  }
+  if(m)it.push(['💡','پیشنهادات',sug]);it.push(['📖','راهنما',help]);it.push(['🎨','تنظیمات نمایش',displaySettings]);it.push(['📲','نصب اپ روی گوشی',installApp]);it.push(['☎️','پشتیبانی',support]);
+  if(m)it.push(S.test?['↩️','خروج از حالت تست',exitTest]:['🚪','خروج',logout]);
+  d.innerHTML='';d.appendChild(el('h3',null,m?(m.name||fa(m.phone)):'منو'));
+  if(m)d.appendChild(el('small',null,ROLE[r]||''));
+  it.forEach(function(x){d.appendChild(btn('',x[0]+'  '+x[1],function(){menuGo(x[2]);}));});
+  var vv=$('ver');if(vv)vv.textContent='نسخه صفحه '+fa(CLIENT_VER)+(m&&m.ver?' • نسخه سرور '+fa(m.ver)+(m.ver!==CLIENT_VER?' ⚠️ ناهماهنگ (New version بسازید)':''):'');
+  $('uname').textContent=m?(m.name||''):'';document.body.classList.toggle('adm',!!m&&(r==='ADMIN'||r==='EMPLOYER_ADMIN'||r==='KITCHEN'));tbar();
+}
+function help(){
+  var c=page('راهنمای استفاده','',[],null);var h=el('div','help');
+  [['ثبت‌نام','شماره همراه، رمز عبور (حداقل ۶ نویسه)، نام، دسته و نوع حضور خود در معدن (خوابگاهی، شیفتی یا هیچ‌کدام) را وارد کنید.'],
+   ['ثبت غذا','ابتدا وعده‌ها و محل دریافت غذای هر نفر (و در صورت نیاز نام نفرات) را مشخص کنید، سپس روزهای موردنظر را انتخاب نمایید. با «ثبت نهایی»، ثبت شما بلافاصله در آمار غذای روزانه اعمال می‌شود و فیش رسید صادر می‌شود.'],['مهمان','از «ثبت مهمان» در صفحه‌ی اصلی یا منو (یا مرحله‌ی «مهمان دارید؟» هنگام ثبت غذا) مهمان اضافه کنید. مهمان‌ها در دسته‌ی «مهمان» ثبت می‌شوند و «رمز مهمان امروز» لازم دارند که هر روز عوض می‌شود و از مدیر گرفته می‌شود. مدیران بدون رمز مهمان ثبت می‌کنند. مهمان‌ها در سهمیه‌ی ۲۰ روزه نمی‌آیند.'],['محل دریافت غذا','برای هر نفر (و هر مهمان) جداگانه مشخص می‌شود که غذا را در سلف سایت یا سلف معدن تحویل می‌گیرد.'],
+   ['سهمیه ماهانه','سهمیه‌ی ماهانه (حداکثر ۲۰ روز برای هر نفر) فقط برای دسته‌ی «شرکت (بهاوند باراد)» اعمال می‌شود؛ سایر دسته‌ها از جمله پیمانکار سهمیه ندارند.'],
+   ['مهلت ثبت','فقط روزهای باقی‌مانده‌ی همین ماه (از فردا) قابل انتخاب است؛ برای امروز و روزهای گذشته ثبت ممکن نیست.'],
+   ['شام','فقط افراد خوابگاهی یا شیفت شب می‌توانند شام ثبت کنند.'],
+   ['ویرایش و حذف','از «ثبت‌های من» روزهای آینده را ویرایش یا حذف کنید؛ تغییر بلافاصله اعمال می‌شود. ثبت دوباره‌ی همان نام در همان روز هم ثبت قبلی را به‌روزرسانی می‌کند.'],
+   ['تغییر مشخصات','از منوی ☰ درخواست دهید؛ پس از تأیید مدیر اعمال می‌شود.'],
+   ['فراموشی رمز','با پشتیبانی تماس بگیرید تا رمز موقت دریافت کنید.']].forEach(function(x){var p=el('p');p.appendChild(el('b',null,x[0]+': '));p.appendChild(document.createTextNode(x[1]));h.appendChild(p);});
+  c.insertBefore(h,$('m'));
+}
+function support(){
+  var c=page('پشتیبانی','برای هر مشکل یا سؤال با یکی از شماره‌های زیر تماس بگیرید.',[],null);
+  PH.forEach(function(p){var a=el('a','pri','📞 '+fa(p));a.href='tel:'+p;a.style.cssText='display:block;text-align:center;text-decoration:none;margin-top:10px';c.insertBefore(a,$('m'));});
+}
+/* ---- ورود و ثبت‌نام ---- */
+function welcome(){
+  var v=V();v.innerHTML='';var c=el('div','card'),h=el('div','hero');h.innerHTML=ART.hero;c.appendChild(h);
+  c.appendChild(el('h2','ctr','سامانه ثبت آمار غذا'));c.appendChild(el('p','sub ctr','برای ادامه وارد شوید یا ثبت‌نام کنید.'));
+  c.appendChild(btn('pri','ثبت‌نام',function(){D={};go(reg1);}));c.appendChild(btn('sec','ورود به حساب کاربری',function(){D={};go(log1);}));c.appendChild(btn('lnk','📱 QR کد برنامه (برای اشتراک‌گذاری)',function(){D={};go(qrScreen);}));
+  var m=el('div','msg');m.id='m';c.appendChild(m);v.appendChild(c);
+}
+function okPhone(k){D[k]=en(D[k]||'').replace(/\s/g,'');return /^09\d{9}$/.test(D[k]);}
+function reg1(){page('شماره همراه شما چیست؟','مثال: 09123456789',[inp('ph','09123456789','tel','ltr')],null,function(){if(!okPhone('ph'))return err('شماره همراه معتبر نیست.');go(reg2);});}
+function reg2(){page('رمز عبور را انتخاب کنید','حداقل ۶ نویسه',[inp('pw','رمز عبور','password','ltr'),inp('pw2','تکرار رمز عبور','password','ltr')],null,function(){
+  if((D.pw||'').length<6)return err('رمز عبور باید حداقل ۶ نویسه باشد.');if(D.pw!==D.pw2)return err('رمز عبور و تکرار آن یکسان نیستند.');if(D.pw===D.ph.slice(-6))return err('رمز عبور نباید ۶ رقم آخر شماره‌ی شما باشد.');D.reg=1;go(pCat);});}
+function stayNode(after){
+  var w=el('div');
+  w.appendChild(el('p','sub','منظور از حضور در معدن این است که شب را در معدن می‌مانید: یا در خوابگاه معدن اقامت دارید (خوابگاهی)، یا در شیفت شب مشغول کار هستید (شیفتی). اگر پس از کار به خانه برمی‌گردید، «هیچ‌کدام» را بزنید.'));
+  w.appendChild(el('div','warn','هشدار: لطفاً پاسخ دقیق بدهید. سهمیه‌ی وعده‌ی شام بر اساس این پاسخ تعیین می‌شود و در صورت اعلام خلاف واقع، موضوع طبق ضوابط پیگیری خواهد شد.'));
+  w.appendChild(choices([['خوابگاهی','خوابگاهی هستم','🛏️','شب در خوابگاه معدن می‌مانم'],['شیفتی','شیفتی هستم','🔄','در شیفت شب در معدن کار می‌کنم'],['خیر','هیچ‌کدام','🏠','شب در معدن نیستم']],'stay',after));return w;
+}
+function reg3(){page('آیا در معدن خوابگاهی یا شیفتی هستید؟','',[stayNode(doReg)],null);}
+function doReg(){
+  if(busy)return;busy=true;err('در حال ثبت‌نام...');
+  api('register',{phone:D.ph,password:D.pw,password2:D.pw2,stay:D.stay,category:D.pc,name:D.pn,company:D.pc==='پیمانکار'?D.pco:'',unit:D.pu||''},function(r){
+    busy=false;
+    if(r.status==='TEST'){root(function(){info('ثبت‌نام آزمایشی کامل شد ✅','همه‌ی مراحل درست بود؛ چیزی ذخیره نشد.','بازگشت به پنل مدیریت',exitTest);});}
+    else if(r.status==='ACTIVE')doLogin(D.ph,D.pw);
+    else root(function(){info('ثبت‌نام انجام شد','حساب شما پس از تأیید مدیر فعال می‌شود.','ورود',function(){root(welcome);});});
+  },function(e){busy=false;err(e);});
+}
+function log1(){if(!D.ph)D.ph=store('lastPh')||'';page('شماره همراه','',[inp('ph','09123456789','tel','ltr')],null,function(){if(!okPhone('ph'))return err('شماره همراه معتبر نیست.');go(log2);});}
+function log2(){
+  var c=page('رمز عبور','',[inp('pw','رمز عبور','password','ltr')],'ورود',function(){if(!D.pw)return err('رمز عبور را وارد کنید.');doLogin(D.ph,D.pw);});
+  c.insertBefore(btn('lnk','فراموشی رمز عبور؟',function(){err('برای دریافت رمز موقت با پشتیبانی (منوی ☰) تماس بگیرید.');}),$('m'));
+}
+function doLogin(ph,pw){
+  if(busy)return;busy=true;err('در حال ورود...');
+  api('login',{phone:ph,password:pw},function(d){busy=false;S.token=d.token;store('token',d.token);if(d.rt)store('rt',d.rt);store('lastPh',ph);start(d.me);},function(e){busy=false;err(e);});
+}
+function logout(){if(S.test){exitTest();return;}store('rt',null);if(S.token)api('logout',{},function(){},function(){});S.token=null;S.me=null;store('token',null);D={};buildMenu();root(welcome);}
+function start(me){
+  S.me=me;D={};buildMenu();
+  if(me.mustChange){root(cp1);setTimeout(function(){err('برای امنیت حساب، ابتدا رمز خود را تغییر دهید.');},0);return;}
+  if(me.foodReady&&me.night==='بله'&&!me.stay){root(askStay);return;}
+  if(isAdm())root(adminHome);else if(me.role==='KITCHEN')root(kitchenHome);else root(me.profileDone?home:foodHome);
+}
+function askStay(){page('خوابگاهی هستید یا شیفتی؟','',[stayNode(function(v){if(busy)return;busy=true;api('setStay',{stay:v},function(m){busy=false;start(m);},function(e){busy=false;err(e);});})],null);}
+function foodHome2(){if(S.me.foodReady)home();else pCat0();}
+function foodHome(){if(S.me.foodReady)ordDate();else pCat0();}
+/* ---- تغییر رمز ---- */
+function cp1(){page('رمز عبور فعلی','',[inp('o','رمز عبور فعلی','password','ltr')],null,function(){if(!D.o)return err('رمز فعلی را وارد کنید.');go(cp2);});}
+function cp2(){page('رمز عبور جدید','حداقل ۶ نویسه',[inp('n','رمز جدید','password','ltr'),inp('n2','تکرار رمز جدید','password','ltr')],'تغییر رمز',function(b){
+  if((D.n||'').length<6)return err('رمز جدید باید حداقل ۶ نویسه باشد.');if(D.n!==D.n2)return err('رمز جدید و تکرار آن یکسان نیستند.');
+  busy=true;b.disabled=true;api('changePassword',{oldPassword:D.o,newPassword:D.n,newPassword2:D.n2},function(r){if(r&&r.rt)store('rt',r.rt);busy=false;D={};S.me.mustChange=false;root(function(){info('رمز عبور تغییر کرد ✅','از این پس با رمز جدید وارد شوید.','بازگشت به صفحه اصلی',function(){start(S.me);});});},function(e){busy=false;b.disabled=false;err(e);});}); }
+/* ---- مشخصات ---- */
+function pCat0(){var nm=/^(مدیریت|مدیر کارفرما)$/.test(S.me.name||'')?'':S.me.name||'';D={pc:S.me.category||'',pn:nm,pco:S.me.company||'',pu:S.me.unit||''};if(S.me.category&&!(S.me.role==='ADMIN'&&!S.me.foodReady))swap(pName);else swap(pCat);}
+function pEdit(){D={pc:S.me.category,pn:S.me.name,pco:S.me.company,pu:S.me.unit,edit:1};go(pCat);}
+function pCat(){page('شما در کدام دسته هستید؟',D.edit&&S.me.role!=='ADMIN'?'تغییر مشخصات پس از تأیید مدیر اعمال می‌شود.':'',[choices(CATS.map(function(c){return [c.k,lbl(c.k),c.ic,c.d];}),'pc',function(){D.pu='';go(pName);})],null);}
+function pName(){page('نام و نام خانوادگی شما؟','',[inp('pn','نام و نام خانوادگی')],null,function(){
+  if((D.pn||'').trim().length<3)return err('نام و نام خانوادگی را وارد کنید.');var c=catMeta(D.pc);go(c.k==='پیمانکار'?pComp:c.units?pUnit:pAfter);});}
+var SUBC=['بهداری','آتش‌نشانی'];
+function pComp(){var i=inp('pco','نام شرکت پیمانکاری'),w=el('div');w.appendChild(el('p','sub','اگر بهداری یا آتش‌نشانی هستید همان را انتخاب کنید؛ در غیر این صورت نام شرکت پیمانکاری خود را بنویسید:'));
+  var row=el('div','chips');SUBC.forEach(function(n){var b=btn('sec',n,function(){D.pco=n;i.value=n;mark();});b.style.flex='1';b.style.margin='3px';row.appendChild(b);});w.appendChild(row);
+  function mark(){[].forEach.call(row.children,function(x){x.className=(x.textContent===D.pco?'pri':'sec');});}
+  var ii=i.oninput;i.oninput=function(){ii();mark();};mark();
+  page('زیرشاخه / شرکت پیمانکاری','',[w,i],null,function(){if(!(D.pco||'').trim())return err('نام شرکت را وارد کنید.');go(pAfter);});}
+function pUnit(){page('متعلق به کدام واحد هستید؟','',[choices(catMeta(D.pc).units.map(function(u){return [u,u,'🏷️'];}),'pu',function(){go(pAfter);})],null);}
+function pAfter(){if(D.reg)go(reg3);else if(!S.me.night)go(pNight);else go(pReview);}
+function pNight(){page('آیا در معدن خوابگاهی یا شیفتی هستید؟','',[stayNode(function(){go(pReview);})],null);}
+function pReview(){
+  var l=[['دسته',lbl(D.pc)],['نام',D.pn]];if(D.pc==='پیمانکار')l.push(['شرکت',D.pco]);if(D.pu)l.push(['واحد',D.pu]);if(!S.me.night&&D.stay)l.push(['نوع حضور',D.stay==='خیر'?'هیچ‌کدام':D.stay]);
+  page('بررسی نهایی','اطلاعات را بررسی کنید.',[rows(l)],D.edit&&S.me.role!=='ADMIN'?'ارسال درخواست':'ذخیره',function(b){
+    busy=true;b.disabled=true;
+    api('setProfile',{category:D.pc,name:D.pn,company:D.pc==='پیمانکار'?D.pco:'',unit:D.pu||'',stay:S.me.night?'':D.stay},function(d){
+      busy=false;
+      if(d.pending)root(function(){info('درخواست ثبت شد ✅','تغییرات پس از تأیید مدیر اعمال می‌شود.','بازگشت',function(){start(S.me);});});
+      else start(d);
+    },function(e){busy=false;b.disabled=false;err(e);});});
+}
+/* ---- ثبت غذا ---- */
+function p2(n){return n<10?'0'+n:''+n;}
+function g2j(gy,gm,gd){var gdm=[0,31,59,90,120,151,181,212,243,273,304,334],jy=(gy<=1600)?0:979;gy-=(gy<=1600)?621:1600;var gy2=(gm>2)?(gy+1):gy,days=(365*gy)+parseInt((gy2+3)/4,10)-parseInt((gy2+99)/100,10)+parseInt((gy2+399)/400,10)-80+gd+gdm[gm-1];jy+=33*parseInt(days/12053,10);days%=12053;jy+=4*parseInt(days/1461,10);days%=1461;if(days>365){jy+=parseInt((days-1)/365,10);days=(days-1)%365;}var jm=(days<186)?1+parseInt(days/31,10):7+parseInt((days-186)/30,10),jd=1+((days<186)?(days%31):((days-186)%30));return [jy,jm,jd];}
+function dayList(){var t=new Date(Date.now()+12600000),o=[];for(var i=1;i<=7;i++){var d=new Date(Date.UTC(t.getUTCFullYear(),t.getUTCMonth(),t.getUTCDate()+i)),j=g2j(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate());o.push([j[0]+'/'+p2(j[1])+'/'+p2(j[2]),(i===1?'فردا':WD[d.getUTCDay()]),'📅',fa(j[0]+'/'+p2(j[1])+'/'+p2(j[2]))]);}return o;}
+function multi(){return catMeta(S.me.category).multi||D.mode==='rep';}
+function nm(){return {b:0,l:0,d:0,pl:store('place')||''};}
+function ordDate(){D={};swap(catMeta(S.me.category).multi?ordSelf:ordWho);}
+function ordWho(){page('غذا را برای چه کسی می‌خواهید؟','لطفاً نوع ثبت را مشخص کنید.',[choices([['self','برای خودم','🙋','ثبت غذای شخص خودم'],['rep','نماینده‌ی تحویل غذا هستم','🧑‍🤝‍🧑','ثبت برای چند نفر (نیازمند رمز نماینده)']],'who',function(v){if(v==='rep'){D.mode='rep';go(ordRep);}else{D.mode='';go(ordMeals);}})],null);addRepeat();}
+function ordRep(){page('ورود نماینده‌ی تحویل غذا','لطفاً رمز مخصوص نماینده را وارد نمایید.',[inp('rc','رمز نماینده','password','ltr')],null,function(b){
+  var c=en(D.rc||'').trim();if(!c)return err('رمز نماینده را وارد کنید.');busy=true;b.disabled=true;
+  api('checkRep',{code:c},function(){busy=false;D.rep=c;go(ordSelf);},function(e){busy=false;b.disabled=false;err(e);});});}
+function ordSelf(){page('خودتان هم غذا می‌خواهید؟','آیا برای خودتان ('+S.me.name+') نیز غذا لازم است؟ در صورت انتخاب «بله»، نام شما هم در فهرست درج می‌شود.',[choices([['1','بله، برای من هم ثبت شود','✅'],['0','خیر، فقط برای افراد فهرست','➖']],'sq',function(v){
+  D.selfOn=v==='1'?1:0;if(D.selfOn)D.selfm=D.selfm||nm();go(ordNames);})],null);addRepeat();}
+/* محل دریافت غذا برای هر نفر */
+function placeRow(m,who){
+  var w=el('div'),row=el('div','plc');w.appendChild(el('small','plq','📍 '+(who||'این غذا')+' را کجا دریافت می‌کنید؟'));
+  [['سلف سایت','🏢 سلف سایت'],['سلف معدن','⛏️ سلف معدن']].forEach(function(x){
+    var b=el('button','plb'+(m.pl===x[0]?' on':''),x[1]);b.type='button';
+    b.onclick=function(){m.pl=x[0];store('place',x[0]);[].forEach.call(row.children,function(c){c.classList.remove('on');});b.classList.add('on');};row.appendChild(b);});
+  w.appendChild(row);return w;
+}
+function personCard(t,m,who){var c=el('div','pcard');c.appendChild(el('b',null,t));c.appendChild(mealRow(m));c.appendChild(placeRow(m,who));return c;}
+function chk(l){for(var i=0;i<l.length;i++){var m=l[i].m;
+  if(!m.b&&!m.l&&!m.d)return l.length>1?'برای «'+l[i].n+'» حداقل یک وعده انتخاب کنید.':'حداقل یک وعده انتخاب کنید.';
+  if(m.pl!=='سلف سایت'&&m.pl!=='سلف معدن')return l.length>1?'برای «'+l[i].n+'» محل دریافت غذا (سلف سایت یا سلف معدن) را انتخاب کنید.':'محل دریافت غذا (سلف سایت یا سلف معدن) را انتخاب کنید.';}return '';}
+var WS=['ی','د','س','چ','پ','ج','ش'];
+function ordDates(){
+  D.dates=D.dates||[];
+  page('انتخاب روزها','در حال دریافت تقویم...',[],null);
+  api('quota',{names:qlist().map(function(x){return x.name;})},function(q){
+    if(!q.days.length){page('انتخاب روزها','روزی برای ثبت باقی نمانده است.',[],null);return;}
+    var ok={};q.days.forEach(function(d){ok[d.date]=1;});D.dates=D.dates.filter(function(x){return ok[x];});
+    var c=page('در چه روزهایی غذا می‌خواهید؟','روزهای باقی‌مانده‌ی '+q.monthName+' '+fa(q.year)+' — می‌توانید چند روز را یک‌جا انتخاب کنید. خط‌چین یعنی قبلاً ثبت شده است.',[],'ادامه',function(){
+      if(!D.dates.length)return err('حداقل یک روز را انتخاب کنید.');go(ordReview);}),m=$('m'),g=el('div','cal'),inf=el('div','sub');
+    var left=function(){if(!q.limit)return '';var r=[];qlist().forEach(function(x){r.push(x.name+': '+fa(q.used[x.name]||0)+' از '+fa(q.limit)+' روز ثبت‌شده');});return r.join(' | ');};
+    var draw=function(){
+      g.innerHTML='';
+      q.days.forEach(function(d){var b=el('button','dayc'+(D.dates.indexOf(d.date)>=0?' on':'')+(q.have[d.date]?' have':'')+(d.wd===5?' fri':''),fa(d.day));b.type='button';b.appendChild(el('small',null,WS[d.wd]));
+        b.onclick=function(){var i=D.dates.indexOf(d.date);if(i>=0)D.dates.splice(i,1);else D.dates.push(d.date);D.dates.sort();draw();};g.appendChild(b);});
+      var maxUsed=0;qlist().forEach(function(x){maxUsed=Math.max(maxUsed,q.used[x.name]||0);});
+      inf.textContent='روزهای انتخابی: '+fa(D.dates.length)+(q.limit?' — '+left():'')+((q.limit&&maxUsed+D.dates.length>q.limit)?'  ⚠️ اگر جمع روزهای قبلی و جدید از '+fa(q.limit)+' روز بیشتر شود، ثبت انجام نمی‌شود.':'');
+    };
+    var bar=el('div');bar.appendChild(btn('lnk','انتخاب همه‌ی روزها',function(){D.dates=q.days.map(function(d){return d.date;});draw();}));bar.appendChild(btn('lnk','همه به‌جز جمعه‌ها',function(){D.dates=q.days.filter(function(d){return d.wd!==5;}).map(function(d){return d.date;});draw();}));bar.appendChild(btn('lnk','پاک کردن انتخاب‌ها',function(){D.dates=[];draw();}));
+    draw();c.insertBefore(bar,m);c.insertBefore(g,m);c.insertBefore(inf,m);
+  },function(e){err(e);});
+}
+function mk(n,m,g){return {name:n,b:m.b,l:m.l,d:m.d,pl:m.pl||'',guest:g?1:0};}
+function qlist(){
+  if(D.guestOnly)return [];
+  if(!multi())return [mk(S.me.name,D.sm)];
+  var a=D.names.map(function(n,i){return mk(n,D.pm[i]);});
+  if(D.selfOn&&D.selfm)a.unshift(mk(S.me.name,D.selfm));return a;
+}
+function plist(){return qlist().concat((D.guests||[]).map(function(g){return mk((g.name||'').trim(),g,1);}));}
+function ordNames(){
+  if(!D.names)D.names=D.selfOn?[]:[''];
+  var box=el('div'),draw=function(){box.innerHTML='';
+    D.names.forEach(function(n,i){var r=el('div','pcard');r.appendChild(el('b',null,'نفر '+fa(i+1)));var x=el('input');x.placeholder='نام و نام خانوادگی';x.value=n;x.oninput=function(){D.names[i]=x.value;};r.appendChild(x);
+      if(D.names.length>1||D.selfOn)r.appendChild(btn('dng','حذف',function(){D.names.splice(i,1);if(D.pm)D.pm.splice(i,1);draw();}));box.appendChild(r);});
+    box.appendChild(btn('sec','+ افزودن نفر',function(){D.names.push('');draw();}));};
+  draw();
+  var sv=getSaved().filter(function(n){return n!==S.me.name;}),chips=null;
+  if(sv.length){chips=el('div','chips2');chips.appendChild(el('small',null,'نفرات ذخیره‌شده (برای افزودن بزنید): '));
+    sv.forEach(function(n){var b=el('button','sv',n);b.type='button';b.onclick=function(){if(D.names.indexOf(n)>=0)return;var i=D.names.indexOf('');if(i>=0)D.names[i]=n;else D.names.push(n);draw();};chips.appendChild(b);});
+    chips.appendChild(btn('lnk','پاک کردن فهرست',function(){store(savedKey(),null);ordNames();}));}
+  page('نام نفرات',D.selfOn?'نام سایر افراد را وارد کنید (خودتان در فهرست هستید).':'نام هر نفر را وارد کنید.',chips?[chips,box]:[box],null,function(){
+    var seen={};if(D.selfOn)seen[S.me.name]=1;
+    for(var i=0;i<D.names.length;i++){var n=D.names[i].trim();if(!n)return err('نام نفر '+fa(i+1)+' را وارد کنید.');if(seen[n])return err('نام «'+n+'» تکراری است.');seen[n]=1;D.names[i]=n;}
+    if(!D.names.length&&!D.selfOn&&!(D.edit&&D.guests&&D.guests.length))return err('حداقل یک نفر لازم است.');
+    D.pm=D.names.map(function(_,i){return (D.pm&&D.pm[i])||nm();});go(ordMeals);});
+}
+function mealRow(m){
+  var row=el('div','meals');
+  [['b','صبحانه','🌅'],['l','ناهار','🍛'],['d','شام','🌙']].forEach(function(x){
+    var off=x[0]==='d'&&S.me.night!=='بله',b=el('button','meal'+(m[x[0]]?' on':'')+(off?' off':''),x[2]+' '+x[1]+(off?' (غیرفعال)':''));b.type='button';
+    if(off){m.d=0;b.disabled=true;}else b.onclick=function(){m[x[0]]=m[x[0]]?0:1;b.classList.toggle('on',!!m[x[0]]);};row.appendChild(b);});
+  return row;
+}
+function ordMeals(){
+  var body=[],l=[];
+  if(multi()){if(D.selfOn)l.push({n:S.me.name+' (خودم)',m:D.selfm,w:'غذای خودتان'});D.names.forEach(function(n,i){l.push({n:n,m:D.pm[i],w:'غذای «'+n+'»'});});}
+  else{D.sm=D.sm||nm();l.push({n:'وعده‌های شما',m:D.sm,w:'این غذا'});}
+  l.forEach(function(x){body.push(personCard(x.n,x.m,x.w));});
+  if(l.length>1)body.push(btn('lnk','اعمال وعده‌ها و محل نفر اول برای همه',function(){var a=l[0].m;for(var i=1;i<l.length;i++){var m=l[i].m;m.b=a.b;m.l=a.l;m.d=a.d;m.pl=a.pl;}ordMeals();}));
+  page('کدام وعده‌ها را می‌خواهید؟','وعده‌ها و محل دریافت غذای هر نفر را جداگانه مشخص کنید.',body,null,function(){
+    var e=chk(l.map(function(x){return {n:x.n.replace(' (خودم)',''),m:x.m};}));if(e)return err(e);go(ordGuests);});
+}
+function guestStart(){D={guestOnly:1,guests:[]};if(isAdm()){D.host='';swap(ordGuests);}else swap(guestGate);}
+function guestGate(){
+  page('🧑‍🤝‍🧑 ثبت مهمان','دسته‌ی «مهمان» رمز دارد. رمز ۶ رقمی امروز را از مدیر بگیرید و وارد کنید (هر روز عوض می‌شود).',[pinInp('gp','رمز مهمان امروز')],'تأیید رمز',function(b){
+    var p=en(D.gp||'').trim();if(!/^\d{6}$/.test(p))return err('رمز باید دقیقاً ۶ رقم عددی باشد.');
+    busy=true;b.disabled=true;api('checkGuestCode',{code:p},function(){busy=false;D.gpin=p;go(ordGuests);},function(e){busy=false;b.disabled=false;err(e);});});
+}
+function pinInp(k,ph){var i=inp(k,ph,'password','ltr');i.inputMode='numeric';i.maxLength=6;i.autocomplete='off';return i;}
+function needPin(){if(isAdm()||D.guestOnly)return false;return (D.guests||[]).some(function(g){return !D.oldG||D.oldG.indexOf((g.name||'').trim())<0;});}
+function ordGuests(){
+  D.guests=D.guests||[];
+  if(D.guestOnly&&!D.guests.length)D.guests.push({name:'',b:0,l:0,d:0,pl:store('place')||''});
+  var box=el('div'),draw=function(){
+    box.innerHTML='';
+    D.guests.forEach(function(g,i){var c=el('div','pcard');c.appendChild(el('b',null,'🧑‍🤝‍🧑 مهمان '+fa(i+1)));var x=el('input');x.placeholder='نام و نام خانوادگی مهمان';x.value=g.name||'';x.oninput=function(){g.name=x.value;};c.appendChild(x);
+      c.appendChild(mealRow(g));c.appendChild(placeRow(g,'غذای این مهمان'));c.appendChild(btn('dng','حذف مهمان',function(){D.guests.splice(i,1);draw();}));box.appendChild(c);});
+    box.appendChild(btn('sec','+ افزودن مهمان',function(){if(D.guests.length>=10)return err('حداکثر ۱۰ مهمان در هر ثبت مجاز است.');D.guests.push({name:'',b:0,l:0,d:0,pl:store('place')||''});draw();}));
+    if(needPin()){var pw=el('div','pcard');pw.appendChild(el('b',null,'🔑 رمز مهمان امروز'));
+      pw.appendChild(el('small','plq','برای ثبت مهمان، رمز ۶ رقمی امروز را وارد کنید. این رمز هر روز عوض می‌شود و از مدیر گرفته می‌شود.'));pw.appendChild(pinInp('gp','رمز ۶ رقمی امروز'));
+      box.appendChild(pw);}
+  };
+  draw();
+  var hostNode=null;if(isAdm()){hostNode=el('div');hostNode.appendChild(el('small','plq','بخش یا شرکت میزبان (اختیاری، مثلاً حراست)'));hostNode.appendChild(inp('host','بخش میزبان'));}
+  page(D.guestOnly?'🧑‍🤝‍🧑 ثبت مهمان':'مهمان دارید؟',D.guestOnly?'مهمان‌ها در دسته‌ی «مهمان» ثبت می‌شوند و در سهمیه‌ی ۲۰ روزه حساب نمی‌شوند. نام، وعده و محل غذای هر مهمان را مشخص کنید.':(isAdm()?'مهمان‌ها در دسته‌ی «مهمان» ثبت می‌شوند و برای مدیر رمز لازم نیست. اگر مهمانی ندارید، مستقیم «ادامه» را بزنید.':'در صورت نیاز مهمان اضافه کنید؛ مهمان‌ها در دسته‌ی «مهمان» ثبت می‌شوند، در سهمیه‌ی ۲۰ روزه حساب نمی‌شوند و برای ثبتشان رمز امروز (از مدیر) لازم است. اگر مهمانی ندارید، مستقیم «ادامه» را بزنید.'),hostNode?[hostNode,box]:[box],'ادامه',function(b){
+    var g=D.guests,seen={};if(D.guestOnly&&!g.length)return err('حداقل یک مهمان اضافه کنید.');
+    for(var i=0;i<g.length;i++){var n=(g[i].name||'').trim();if(!n)return err('نام مهمان '+fa(i+1)+' را وارد کنید.');if(seen[n])return err('نام مهمان «'+n+'» تکراری است.');seen[n]=1;g[i].name=n;
+      var e=chk([{n:n,m:g[i]}]);if(e)return err('مهمان «'+n+'»: '+e);}
+    var nxt=function(){go(D.edit?ordReview:ordDates);};
+    if(!needPin()){nxt();return;}
+    var p=en(D.gp||'').trim();if(!/^\d{6}$/.test(p))return err('رمز مهمان باید دقیقاً ۶ رقم عددی باشد.');
+    D.gpin=p;nxt();
+  });
+}
+function ordReview(){
+  var l=plist(),t={b:0,l:0,d:0},days=D.edit?1:D.dates.length,pc={},ng=0;
+  l.forEach(function(m){t.b+=m.b;t.l+=m.l;t.d+=m.d;pc[m.pl]=(pc[m.pl]||0)+1;if(m.guest)ng++;});
+  var me=S.me,w=me.category==='پیمانکار'?me.company:me.unit||me.category,rw=[['دسته',lbl(me.category)],['شرکت / واحد',lbl(w)]];
+  if(D.edit)rw.push(['تاریخ غذا',fa(D.date)]);else rw.push(['تعداد روز',fa(days)],['از تاریخ تا تاریخ',fa(D.dates[0])+(days>1?' تا '+fa(D.dates[days-1]):'')]);
+  if(D.mode==='rep')rw.push(['نوع ثبت','نماینده‌ی تحویل غذا']);
+  l.forEach(function(x){rw.push([(x.guest?'🧑‍🤝‍🧑 مهمان: ':'')+x.name,[x.b?'صبحانه':'',x.l?'ناهار':'',x.d?'شام':''].filter(Boolean).join('، ')+' — 📍 '+x.pl]);});
+  rw.push(['تعداد نفرات',fa(l.length)+(ng?' (شامل '+fa(ng)+' مهمان)':'')],['وعده‌ها در هر روز','صبحانه '+fa(t.b)+' | ناهار '+fa(t.l)+' | شام '+fa(t.d)],['جمع کل وعده‌ها',fa((t.b+t.l+t.d)*days)]);
+  page('بررسی نهایی','با «ثبت نهایی»، ثبت شما بلافاصله در آمار غذا اعمال می‌شود.',[rows(rw)],D.edit?'ذخیره‌ی ویرایش':'ثبت نهایی',function(b){
+    busy=true;b.disabled=true;var gp=ng?(D.gpin||''):'';
+    api(D.edit?'editOrder':'submit',D.edit?{date:D.date,people:l,rep:D.rep||'',gpin:gp,host:D.host||''}:{dates:D.dates,people:l,rep:D.rep||'',gpin:gp,host:D.host||''},function(r){busy=false;saveNames(l);if(D.edit){root(function(){info('ویرایش ذخیره شد ✅','تغییرات بلافاصله در آمار غذا اعمال شد.','بازگشت به ثبت‌های من',function(){root(myOrders);});});return;}D={rc:r};root(receipt);},function(e){busy=false;b.disabled=false;err(e);});});
+}
+function receipt(){
+  var r=D.rc,v=V();v.innerHTML='';var c=el('div','card'),f=el('div','rcpt');c.appendChild(artNode('ok'));
+  f.appendChild(el('h3',null,r.test?'🧪 ثبت آزمایشی (ذخیره نشد)':'✅ ثبت شد'));f.appendChild(el('div','no','فیش رسید آمار غذا — معدن چاه گز'));
+  var l=[['دسته',lbl(r.category)],['شرکت / واحد',lbl(r.company)],['تعداد روز',fa(r.days)+' روز'],['تاریخ',fa(r.date)],['تعداد نفرات',fa(r.persons)+(r.guests?' (شامل '+fa(r.guests)+' مهمان)':'')],['محل تحویل',r.place],['جمع صبحانه',fa(r.b)],['جمع ناهار',fa(r.l)],['جمع شام',fa(r.d)]];
+  l.push(['وضعیت',r.test?'آزمایشی — ذخیره نشد':'ثبت‌شده در آمار غذا'],['زمان ثبت',fa(r.time)]);f.appendChild(rows(l));
+  c.appendChild(f);c.appendChild(el('p','sub ctr','ثبت شما در آمار غذای روزانه اعمال شد. برای تغییر یا حذف، «ثبت‌های من» را بزنید.'));
+  c.appendChild(el('p','sub ctr',THX[Math.floor(Math.random()*THX.length)]));
+  c.appendChild(btn('pri','🏠 صفحه اصلی',function(){goHome();}));c.appendChild(btn('sec','ثبت جدید',function(){menuGo(foodHome);}));c.appendChild(btn('sec','🖨️ چاپ فیش',function(){window.print();}));v.appendChild(c);confetti();
+}
+/* ---- صفحه اصلی و بخش‌های سرگرمی ---- */
+var MSGS=['🦺 پیش از شروع کار، کلاه ایمنی و کفش کار را بررسی کنید.','👷 ایمنی یعنی بازگشت سالم به آغوش خانواده.','💧 در هوای گرم، به‌اندازه‌ی کافی آب بنوشید.','🚧 از عبور از مسیرهای غیرمجاز خودداری کنید.','🤝 همکاری و احترام، مهم‌ترین ابزار کار تیمی است.','🌟 هر روز کار با دقت، یک گام به‌سوی تولید بی‌حادثه.','😊 لبخند شما روحیه‌ی همکارانتان را بالا می‌برد.','🔧 ابزار سالم، کار سالم؛ پیش از استفاده بررسی کنید.','🌙 در شیفت شب، هوشیاری و استراحت کافی را فراموش نکنید.','📣 هر شرایط ناایمن را بی‌درنگ به سرپرست گزارش دهید.'];
+var THX=['🙏 آشپزخانه از ثبت به‌موقع شما سپاسگزار است.','👨‍🍳 آشپزان با عشق برای شما غذا می‌پزند؛ نوش جان!','🌟 ممنون از همکاری شما در نظم سامانه.'];
+var OCC=[[1,1,'🌸 نوروز'],[1,13,'🌳 روز طبیعت'],[2,11,'👷 روز جهانی کارگر'],[11,22,'🇮🇷 پیروزی انقلاب اسلامی'],[12,29,'🛢️ ملی شدن صنعت نفت'],[9,30,'🍉 شب یلدا']];
+function tj(){var t=new Date(Date.now()+12600000);return g2j(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate());}
+function ds(n){var t=new Date(Date.now()+12600000+n*86400000),j=g2j(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate());return j[0]+'/'+p2(j[1])+'/'+p2(j[2]);}
+function foodEmoji(s){var m=[['کباب','🍢'],['مرغ','🍗'],['ماکارونی','🍝'],['قورمه','🍲'],['قیمه','🍲'],['خورشت','🍲'],['پلو','🍚'],['برنج','🍚'],['سوپ','🥣'],['آش','🥣'],['املت','🍳'],['تخم','🍳'],['پنیر','🧀'],['ماهی','🐟'],['حلیم','🥣'],['کتلت','🧆'],['سالاد','🥗'],['ساندویچ','🥪'],['پیتزا','🍕'],['عدسی','🥣'],['کوکو','🥘']];for(var i=0;i<m.length;i++)if((s||'').indexOf(m[i][0])>=0)return m[i][1];return '🍽️';}
+function confetti(){var b=el('div');b.style.cssText='position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:60;overflow:hidden';for(var i=0;i<46;i++){var p=el('i');p.style.cssText='position:absolute;top:-14px;left:'+Math.random()*100+'%;width:8px;height:14px;border-radius:2px;background:hsl('+Math.floor(Math.random()*360)+',80%,55%);animation:fall '+(2+Math.random()*2)+'s '+Math.random()+'s linear forwards';b.appendChild(p);}document.body.appendChild(b);setTimeout(function(){if(b.parentNode)b.parentNode.removeChild(b);},5500);}
+function tick(){var e=$('cd');if(!e){clearInterval(window._cd);return;}var t=new Date(Date.now()+12600000),u=t.getUTCHours()*3600+t.getUTCMinutes()*60+t.getUTCSeconds(),C=((window._cut==null?0:window._cut)*3600)||86400,r=C-u;if(r<0){e.textContent='بسته شد';var b0=$('cb');if(b0)b0.style.width='100%';var d0=$('dl');if(d0)d0.className='dl l';return;}e.textContent=fa(p2(Math.floor(r/3600))+':'+p2(Math.floor(r%3600/60))+':'+p2(r%60));var d=$('dl'),b=$('cb');if(b)b.style.width=Math.round(u/(C/100))+'%';if(d)d.className='dl'+(r<3600?' l':r<10800?' w':'');}
+function home(){
+  var v=V();v.innerHTML='';var j=tj(),occ=null,wd=new Date(Date.now()+12600000).getUTCDay();
+  OCC.forEach(function(o){if(o[0]===j[1]&&o[1]===j[2])occ=o[2];});
+  var hd=el('div','hero2');hd.appendChild(el('small',null,WD[wd]+' '+fa(j[0]+'/'+p2(j[1])+'/'+p2(j[2]))));
+  hd.appendChild(el('h2',null,'سلام '+(S.me.name||'')+' 👋'));
+  if(occ)hd.appendChild(el('p',null,'🎉 '+occ+' بر شما مبارک!'));
+  hd.appendChild(el('p',null,MSGS[Math.floor((Date.now()+12600000)/86400000)%MSGS.length]));v.appendChild(hd);
+  var dl=el('div','dl');dl.id='dl';dl.appendChild(el('small',null,'⏳ مهلت ثبت غذای فردا'));var t=el('div','t');t.id='cd';dl.appendChild(t);
+  var b2=el('div','b2'),bi=el('i');bi.id='cb';b2.appendChild(bi);dl.appendChild(b2);var dls=el('small',null,'تا ساعت ۲۳:۵۹:۵۹ امشب می‌توانید ثبت کنید');dls.id='dls';dl.appendChild(dls);
+  dl.appendChild(btn('pri','🍽️ ثبت غذا',function(){D={};go(ordDate);}));v.appendChild(dl);
+  clearInterval(window._cd);window._cd=setInterval(tick,1000);tick();
+  var box=el('div');v.appendChild(box);
+  api('home',{},function(h){
+    window._cut=h.cutoff;var ds2=$('dls');if(ds2)ds2.textContent=h.cutoff?('تا ساعت '+fa(h.cutoff)+' امشب می‌توانید ثبت کنید'):'تا ساعت ۲۳:۵۹:۵۹ امشب می‌توانید ثبت کنید';tick();
+    var ch=el('div','chips');
+    if(h.limit){var q=el('div','chip');q.appendChild(el('small',null,'📅 سهمیه‌ی '+h.monthName));q.appendChild(el('b',null,fa(h.used)+' از '+fa(h.limit)+' روز'));
+    var pr=el('div','prog'),pi=el('i');pi.style.width=Math.min(100,Math.round(h.used/h.limit*100))+'%';pr.appendChild(pi);q.appendChild(pr);ch.appendChild(q);}
+    var p=el('div','chip');p.appendChild(el('small',null,'📍 محل تحویل من'));p.appendChild(el('b',null,store('place')||'انتخاب نشده'));ch.appendChild(p);box.appendChild(ch);
+    if(h.limit&&h.used>0&&h.limit-h.used<=3)box.appendChild(el('div','warn',h.used>=h.limit?'⚠️ سهمیه‌ی ماهانه‌ی شما تمام شده است.':'⚠️ فقط '+fa(h.limit-h.used)+' روز تا پایان سهمیه‌ی این ماه مانده است.'));
+    if(h.noPlace)box.appendChild(btn('note','📍 محل تحویل ثبت‌های قبلی را مشخص کنید',function(){go(oldPlace);}));
+    if(h.toRate)box.appendChild(btn('note','⭐ '+fa(h.toRate)+' وعده منتظر امتیاز شماست',function(){go(rateMeals);}));
+    box.appendChild(el('div','sec2','🍽️ منوی امروز'));
+    if(h.menu&&(h.menu.b||h.menu.l||h.menu.d)){var g=el('div','mgrid');
+      [['صبحانه',h.menu.b],['ناهار',h.menu.l],['شام',h.menu.d]].forEach(function(x){var m=el('div','mc');m.appendChild(el('i',null,x[1]?foodEmoji(x[1]):'➖'));m.appendChild(el('b',null,x[0]));m.appendChild(document.createTextNode(x[1]||'—'));g.appendChild(m);});box.appendChild(g);
+    }else box.appendChild(el('p','sub','منوی امروز هنوز ثبت نشده است.'));
+    if(S.me.role==='EMPLOYEE'&&S.me.profileDone){
+      var qa=el('div','qa');qa.appendChild(btn('sec','🗂️ ثبت‌های من',function(){go(myOrders);}));qa.appendChild(btn('sec','🧑‍🤝‍🧑 ثبت مهمان',function(){D={};go(guestStart);}));qa.appendChild(btn('sec','🏆 برترین‌ها',function(){go(board);}));box.appendChild(qa);
+      var dt=el('details','dt');dt.appendChild(el('summary',null,'🏅 نشان‌های شما'));dt.appendChild(el('p','sub','روزهای ثبت‌شده در '+h.monthName+': '+fa(h.days)+' — بیشترین روز پیاپی: '+fa(h.streak)+' — مجموع: '+fa(h.total)));
+      var bd=el('div','bds');[['🥉 شروع خوب',h.days>=5],['🥈 منظم',h.days>=10],['🔥 هفت روز پیاپی',h.streak>=7],['🎖️ کهنه‌کار (۵۰ روز)',h.total>=50]].forEach(function(x){bd.appendChild(el('span','bd2'+(x[1]?' on':''),x[0]));});dt.appendChild(bd);box.appendChild(dt);
+    }
+  },function(){});
+}
+function alert2(m){var e=el('div','msg err',m);V().appendChild(e);setTimeout(function(){if(e.parentNode)e.parentNode.removeChild(e);},3500);}
+function board(){
+  page('🏆 برترین‌ها','در حال دریافت...',[],null);
+  api('board',{},function(r){var c=page('🏆 برترین‌های '+r.month,'بر اساس تعداد روزهای ثبت‌شده‌ی تأییدشده در این ماه',[],null),m=$('m'),M=['🥇','🥈','🥉','4️⃣','5️⃣'];
+    if(!r.top.length)c.insertBefore(el('p','sub','هنوز داده‌ای برای رتبه‌بندی وجود ندارد.'),m);
+    r.top.forEach(function(x,i){var d=el('div','pcard');d.appendChild(el('b',null,M[i]+' '+(x.name===x.cat?lbl(x.cat):lbl(x.cat)+' — '+lbl(x.name))));d.appendChild(el('div',null,fa(x.days)+' روز ثبت‌شده'));c.insertBefore(d,m);});
+    c.insertBefore(el('p','sub ctr',r.mine>0?'رتبه‌ی شما: '+fa(r.mine)+' از '+fa(r.total):'هنوز در رتبه‌بندی این ماه قرار ندارید.'),m);
+  },function(e){err(e);});
+}
+/* ---- ثبت‌های من ---- */
+function myOrders(){
+  page('ثبت‌های من','در حال دریافت...',[],null);
+  api('myOrders',{},function(r){
+    var g={},ks=[];r.orders.forEach(function(o){if(!g[o.date]){g[o.date]=[];ks.push(o.date);}g[o.date].push(o);});ks.sort();
+    var c=page('ثبت‌های من',ks.length?'ثبت‌های روزهای آینده را می‌توانید ویرایش یا حذف کنید؛ تغییر بلافاصله اعمال می‌شود.':'برای روزهای آینده ثبتی ندارید.',[],null),m=$('m');
+    ks.forEach(function(k){var a=g[k],p=el('div','pcard');p.appendChild(el('b',null,'✅ '+fa(k)));a.forEach(function(o){p.appendChild(el('div',null,o.name+': '+[o.b?'صبحانه':'',o.l?'ناهار':'',o.d?'شام':''].filter(Boolean).join('، ')+' — 📍 '+(o.place||'محل نامشخص')));});
+      if(a[0].locked)p.appendChild(el('div','sub','🔒 مهلت تغییر این روز گذشته است (ثبت فردا فقط تا ساعت مقرر قابل تغییر است).'));
+      else{p.appendChild(btn('sec','✏️ ویرایش',function(){editOrder(a);}));
+      p.appendChild(btn('dng','🗑️ حذف',function(){D={del:k};go(delConfirm);}));}c.insertBefore(p,m);});
+  },function(e){err(e);});
+}
+function loadOrder(a,edit){
+  var G='مهمان: ',gs=[],rs=[];
+  a.forEach(function(o){if(o.name.indexOf(G)===0)gs.push(o);else rs.push(o);});
+  var mc=!!catMeta(S.me.category).multi,selfRow=rs.filter(function(o){return o.name===S.me.name;})[0];
+  var rep=!mc&&(rs.length>1||(rs[0]&&rs[0].name!==S.me.name));
+  var mkm=function(o){return {b:o.b,l:o.l,d:o.d,pl:o.place||store('place')||''};};
+  D=edit?{edit:1,date:a[0].date,oldG:gs.map(function(o){return o.name.slice(G.length).trim();}),guests:gs.map(function(o){var m=mkm(o);m.name=o.name.slice(G.length);return m;})}:{guests:[]};
+  D.mode=rep?'rep':'';if(edit&&isAdm()&&gs.length)D.host=gs[0].comp;
+  if(multi()){
+    D.selfOn=selfRow?1:0;D.sq=selfRow?'1':'0';D.selfm=selfRow?mkm(selfRow):null;
+    var others=rs.filter(function(o){return o!==selfRow;});D.names=others.map(function(o){return o.name;});D.pm=others.map(mkm);
+    go(rep?ordRep:ordSelf);
+  }else{D.sm=rs.length?mkm(rs[0]):nm();go(ordMeals);}
+}
+function editOrder(a){loadOrder(a,1);}
+function repeatLast(){if(busy)return;busy=true;api('lastOrder',{},function(r){busy=false;loadOrder(r.orders,0);},function(e){busy=false;err(e);});}
+function addRepeat(){var c=document.querySelector('#view .card'),m=$('m');if(c&&m&&!D.edit)c.insertBefore(btn('lnk','🔁 تکرار آخرین ثبت من (نفرات، وعده‌ها و محل)',repeatLast),m);}
+var ACTFA={REGISTER:'ثبت‌نام',SUBMIT:'ثبت غذا',EDIT_ORDER:'ویرایش ثبت',DELETE_ORDER:'حذف ثبت',PROFILE:'تغییر مشخصات',PROFILE_REQUEST:'درخواست تغییر مشخصات',REQUEST_OK:'تأیید درخواست',REQUEST_NO:'رد درخواست',SET_USER:'تغییر کاربر',RESET_PASSWORD:'رمز موقت',CHANGE_PASSWORD:'تغییر رمز',TEST_START:'ورود تست',VIEW_GUEST_CODE:'مشاهده رمز مهمان',ROTATE_GUEST_CODE:'تغییر رمز مهمان',SET_REP_CODE:'تغییر رمز نماینده',APPROVE_ALL:'تأیید همه',BACKUP:'پشتیبان',ARCHIVE:'بایگانی',SET_PLACE:'محل تحویل',BALE_LINK:'اتصال بله',BALE_REMINDER:'یادآوری بله',EITAA_FAIL:'خطای ایتا'};
+function eventsScreen(){
+  page('🧾 رویدادها','در حال دریافت...',[],null);
+  api('events',{n:200},function(l){
+    var c=page('🧾 رویدادهای اخیر','آخرین '+fa(l.length)+' رویداد سامانه (ورود، ثبت، تغییرها و خطاها)',[],null),m=$('m'),q=el('input');q.placeholder='جستجو در رویدادها...';var box=el('div');
+    var draw=function(){box.innerHTML='';var s2=en(q.value).trim();var t=el('table');t.innerHTML='<tr><th>زمان</th><th>چه کسی</th><th>رویداد</th></tr>';
+      l.filter(function(x){return !s2||(x.who+x.action+(ACTFA[x.action]||'')+x.details).indexOf(s2)>=0;}).forEach(function(x){var tr=el('tr');tr.appendChild(el('td',null,fa(x.time.slice(5,16))));tr.appendChild(el('td',null,x.who));tr.appendChild(el('td',null,(ACTFA[x.action]||x.action)+(x.details?' — '+x.details:'')));t.appendChild(tr);});box.appendChild(t);};
+    q.oninput=draw;draw();c.insertBefore(q,m);c.insertBefore(box,m);
+  },function(e){err(e);});
+}
+function forecast(){
+  page('🔮 پیش‌بینی پخت','در حال دریافت...',[],null);
+  api('forecast',{},function(r){
+    var c=page('🔮 پیش‌بینی پخت','تعداد ثبت‌شده برای امروز تا ۳ روز بعد'+(r.cutoff?'. ثبت فردا ساعت '+fa(r.cutoff)+' بسته می‌شود و پس از آن عدد فردا نهایی است.':'.'),[],null),m=$('m');
+    r.days.forEach(function(d,i){var p=el('div','pcard');p.appendChild(el('b',null,(i===0?'امروز ':i===1?'فردا ':'')+fa(d.date)+(d.final?'  ✅ نهایی':'  ⏳ هنوز در حال ثبت')));
+      p.appendChild(el('div',null,'جمع: '+fa(d.total.persons)+' نفر — صبحانه '+fa(d.total.b)+' | ناهار '+fa(d.total.l)+' | شام '+fa(d.total.d)));
+      d.places.forEach(function(x){p.appendChild(el('div','sub','📍 '+x.place+': '+fa(x.persons)+' نفر — صبحانه '+fa(x.b)+' | ناهار '+fa(x.l)+' | شام '+fa(x.d)));});
+      if(!d.places.length)p.appendChild(el('div','sub','ثبتی وجود ندارد.'));c.insertBefore(p,m);});
+    c.insertBefore(el('p','sub ctr','میانگین ۷ روز گذشته: '+fa(r.avg.persons)+' نفر — صبحانه '+fa(r.avg.b)+' | ناهار '+fa(r.avg.l)+' | شام '+fa(r.avg.d)),m);
+  },function(e){err(e);});
+}
+function repCodeScreen(){
+  page('🔐 رمز نماینده','در حال دریافت...',[],null);
+  api('repCode',{},function(r){
+    var big=el('div','gcode',fa(r.code)),ni=inp('nrc','رمز جدید (۵ تا ۸ رقم)','tel','ltr');
+    page('🔐 رمز نماینده‌ی تحویل غذا','با این رمز، نمایندگان می‌توانند برای چند نفر غذا ثبت کنند. فقط شما آن را می‌بینید و می‌توانید عوضش کنید.',[big,ni],'تغییر رمز نماینده',function(b){
+      var v=en(D.nrc||'').trim();if(!/^\d{5,8}$/.test(v))return err('رمز باید ۵ تا ۸ رقم عددی باشد.');
+      busy=true;b.disabled=true;api('setRepCode',{code:v},function(){busy=false;D={};repCodeScreen();},function(e){busy=false;b.disabled=false;err(e);});});
+  },function(e){err(e);});
+}
+function qrMatrix(text){
+  var s=unescape(encodeURIComponent(text)),bytes=[],i,j,k;for(i=0;i<s.length;i++)bytes.push(s.charCodeAt(i));
+  var EPB=[10,16,26,18,24,16,18,22,22,26],NB=[1,1,2,2,2,4,4,4,5,5];
+  function raw(v){var r=(16*v+128)*v+64;if(v>=2){var na=Math.floor(v/7)+2;r-=(25*na-10)*na-55;if(v>=7)r-=36;}return r;}
+  var ver=0,dcw=0;
+  for(i=1;i<=10;i++){var d=Math.floor(raw(i)/8)-EPB[i-1]*NB[i-1];if(d*8>=4+(i<10?8:16)+8*bytes.length){ver=i;dcw=d;break;}}
+  if(!ver)throw new Error('لینک برای QR بیش از حد طولانی است.');
+  var bits=[];function put(v,n){for(var b=n-1;b>=0;b--)bits.push((v>>b)&1);}
+  put(4,4);put(bytes.length,ver<10?8:16);bytes.forEach(function(b){put(b,8);});
+  var cap=dcw*8;put(0,Math.min(4,cap-bits.length));while(bits.length%8)bits.push(0);
+  var data=[];for(i=0;i<bits.length;i+=8){var x=0;for(j=0;j<8;j++)x=x*2+bits[i+j];data.push(x);}
+  for(i=0;data.length<dcw;i++)data.push(i%2?0x11:0xEC);
+  function mul(a,b){var z=0;for(var t=7;t>=0;t--){z=(z<<1)^((z>>7)*0x11D);z^=((b>>t)&1)*a;}return z;}
+  function div(n){var r=[];for(var t=0;t<n-1;t++)r.push(0);r.push(1);var root=1;for(t=0;t<n;t++){for(var q=0;q<n;q++){r[q]=mul(r[q],root);if(q+1<n)r[q]^=r[q+1];}root=mul(root,2);}return r;}
+  function rem(dat,dv){var r=dv.map(function(){return 0;});dat.forEach(function(b){var f=b^r.shift();r.push(0);dv.forEach(function(c,q){r[q]^=mul(c,f);});});return r;}
+  var nb=NB[ver-1],el=EPB[ver-1],rc=Math.floor(raw(ver)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb),blocks=[],dv=div(el);
+  for(i=0,k=0;i<nb;i++){var dd=data.slice(k,k+sl-el+(i<ns?0:1));k+=dd.length;var ec=rem(dd,dv);if(i<ns)dd.push(0);blocks.push(dd.concat(ec));}
+  var all=[];for(i=0;i<blocks[0].length;i++)for(j=0;j<nb;j++)if(i!==sl-el||j>=ns)all.push(blocks[j][i]);
+  var n=ver*4+17,M=[],F=[];for(i=0;i<n;i++){M.push([]);F.push([]);for(j=0;j<n;j++){M[i].push(false);F[i].push(false);}}
+  function fn(x,y,v){M[y][x]=!!v;F[y][x]=true;}
+  for(i=0;i<n;i++){fn(6,i,i%2===0);fn(i,6,i%2===0);}
+  function finder(cx,cy){for(var dy=-4;dy<=4;dy++)for(var dx=-4;dx<=4;dx++){var dist=Math.max(Math.abs(dx),Math.abs(dy)),xx=cx+dx,yy=cy+dy;if(xx>=0&&xx<n&&yy>=0&&yy<n)fn(xx,yy,dist!==2&&dist!==4);}}
+  finder(3,3);finder(n-4,3);finder(3,n-4);
+  var ap=[];if(ver>1){var na=Math.floor(ver/7)+2,st=Math.ceil((ver*4+4)/(na*2-2))*2;ap=[6];for(var pos=n-7;ap.length<na;pos-=st)ap.splice(1,0,pos);}
+  ap.forEach(function(cy,a){ap.forEach(function(cx,b){if((a===0&&b===0)||(a===0&&b===ap.length-1)||(a===ap.length-1&&b===0))return;for(var dy=-2;dy<=2;dy++)for(var dx=-2;dx<=2;dx++)fn(cx+dx,cy+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1);});});
+  function fmt(mask){var d=(0<<3)|mask,r=d;for(var t=0;t<10;t++)r=(r<<1)^((r>>9)*0x537);var b=((d<<10)|r)^0x5412;function g(q){return((b>>q)&1)!==0;}
+    for(var q=0;q<=5;q++)fn(8,q,g(q));fn(8,7,g(6));fn(8,8,g(7));fn(7,8,g(8));for(q=9;q<15;q++)fn(14-q,8,g(q));
+    for(q=0;q<8;q++)fn(n-1-q,8,g(q));for(q=8;q<15;q++)fn(8,n-15+q,g(q));fn(8,n-8,true);}
+  fmt(0);
+  if(ver>=7){var r=ver;for(i=0;i<12;i++)r=(r<<1)^((r>>11)*0x1F25);var vb=(ver<<12)|r;for(i=0;i<18;i++){var bt=((vb>>i)&1)!==0,a=n-11+i%3,b2=Math.floor(i/3);fn(a,b2,bt);fn(b2,a,bt);}}
+  i=0;for(var right=n-1;right>=1;right-=2){if(right===6)right=5;for(var vert=0;vert<n;vert++)for(j=0;j<2;j++){var x=right-j,y=((right+1)&2)===0?n-1-vert:vert;if(!F[y][x]&&i<all.length*8){M[y][x]=((all[i>>3]>>(7-(i&7)))&1)!==0;i++;}}}
+  var MF=[function(x,y){return(x+y)%2===0;},function(x,y){return y%2===0;},function(x,y){return x%3===0;},function(x,y){return(x+y)%3===0;},function(x,y){return(Math.floor(x/3)+Math.floor(y/2))%2===0;},function(x,y){return x*y%2+x*y%3===0;},function(x,y){return(x*y%2+x*y%3)%2===0;},function(x,y){return((x+y)%2+x*y%3)%2===0;}];
+  function apply(m){for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(!F[y][x]&&MF[m](x,y))M[y][x]=!M[y][x];}
+  function pen(){var p=0,y,x,run,dark=0;
+    for(y=0;y<n;y++){run=1;for(x=1;x<n;x++){if(M[y][x]===M[y][x-1]){run++;if(run===5)p+=3;else if(run>5)p++;}else run=1;}}
+    for(x=0;x<n;x++){run=1;for(y=1;y<n;y++){if(M[y][x]===M[y-1][x]){run++;if(run===5)p+=3;else if(run>5)p++;}else run=1;}}
+    for(y=0;y<n-1;y++)for(x=0;x<n-1;x++){var c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3;}
+    for(y=0;y<n;y++)for(x=0;x<n;x++)if(M[y][x])dark++;
+    p+=Math.floor(Math.abs(dark*20-n*n*10)/(n*n))*10;return p;}
+  var best=0,bp=1e9;for(var m=0;m<8;m++){apply(m);fmt(m);var pp=pen();if(pp<bp){bp=pp;best=m;}apply(m);}
+  apply(best);fmt(best);return M;
+}
+function qrCanvas(text,px){var M=qrMatrix(text),n=M.length,q=4,sc=Math.max(2,Math.floor(px/(n+2*q))),cv=document.createElement('canvas');cv.width=cv.height=(n+2*q)*sc;var g=cv.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#000';for(var y=0;y<n;y++)for(var x=0;x<n;x++)if(M[y][x])g.fillRect((x+q)*sc,(y+q)*sc,sc,sc);return cv;}
+function qrScreen(){
+  D.qrReg=D.qrReg==null?1:D.qrReg;
+  var c=page('QR کد برنامه','با اسکن این کد هر کس می‌تواند وارد برنامه شود و ثبت‌نام کند.',[],null),m=$('m'),box=el('div','ctr');
+  c.insertBefore(box,m);box.appendChild(el('p','sub','در حال ساخت...'));
+  api('siteUrl',{},function(r){
+    var draw=function(){
+      box.innerHTML='';var u=r.url+(D.qrReg?(r.url.indexOf('?')<0?'?':'&')+'reg=1':'');
+      var cv;try{cv=qrCanvas(u,300);}catch(e){box.appendChild(el('p','sub',String(e.message||e)));return;}
+      cv.style.cssText='max-width:100%;border-radius:12px;background:#fff;padding:6px;box-shadow:0 1px 6px rgba(0,0,0,.2)';box.appendChild(cv);
+      var t=el('p','sub ltr',u);t.style.wordBreak='break-all';t.style.direction='ltr';box.appendChild(t);
+      box.appendChild(btn('sec',D.qrReg?'🔁 QR صفحه‌ی اصلی (ورود/ثبت‌نام)':'🔁 QR ثبت‌نام مستقیم',function(){D.qrReg=D.qrReg?0:1;draw();}));
+      var dl=el('a','btn sec','⬇️ دانلود تصویر QR');dl.href=cv.toDataURL('image/png');dl.download='qr-chahgaz.png';dl.style.textDecoration='none';dl.style.display='block';box.appendChild(dl);
+      box.appendChild(btn('lnk','کپی لینک',function(){try{navigator.clipboard.writeText(u);info('کپی شد.');}catch(e){err('کپی نشد؛ لینک را دستی انتخاب کنید.');}}));
+    };draw();
+  },function(e){box.innerHTML='';err(e);});
+}
+function guestCodeScreen(){
+  var show=function(r,msg){
+    var big=el('div','gcode',fa(r.code));
+    var c=page('🔑 رمز مهمان امروز','تاریخ: '+fa(r.date)+' — این رمز هر روز خودکار عوض می‌شود و فقط شما آن را می‌بینید. آن را به مسئول ثبت غذا بدهید تا هنگام ثبت مهمان وارد کند.',[big],null),m=$('m');
+    c.insertBefore(confirmBtn('sec','🔄 تغییر فوری رمز امروز','برای تأیید دوباره بزنید',function(){if(busy)return;busy=true;api('guestRotate',{},function(x){busy=false;show(x);},function(e){busy=false;err(e);});}),m);
+    if(msg){m.className='msg okc';m.textContent=msg;}
+  };
+  page('🔑 رمز مهمان امروز','در حال دریافت...',[],null);
+  api('guestCode',{},function(r){show(r);},function(e){err(e);});
+}
+function delConfirm(){
+  var c=page('حذف ثبت غذا','آیا از حذف ثبت روز '+fa(D.del)+' مطمئن هستید؟ این کار بلافاصله اعمال می‌شود.',[],'بله، حذف شود',function(b){
+    busy=true;b.disabled=true;api('deleteOrder',{date:D.del},function(){busy=false;D={};root(function(){info('ثبت حذف شد ✅','','بازگشت به ثبت‌های من',function(){root(myOrders);});});},function(e){busy=false;b.disabled=false;err(e);});});
+  var ab=$('act').firstChild;if(ab)ab.className='dng';
+}
+/* ---- پنل مدیریت ---- */
+function tile(i,t,f,badge){var b=el('button','tile');b.type='button';b.appendChild(el('i',null,i));b.appendChild(document.createTextNode(t));if(badge)b.appendChild(el('em',null,fa(badge)));b.onclick=f;return b;}
+function adminHome(){
+  var full=S.me.role==='ADMIN';
+  var draw=function(b){var body=[];
+    var G=[['📌 کارهای روزانه',[['🆕','تأیید ثبت‌نام‌ها',newUsers,b.users],['📋','برگه تحویل غذا',delivery],['📊','گزارش و نمودار',report]].concat([['🧑‍🤝‍🧑','ثبت مهمان',guestStart],['🔮','پیش‌بینی پخت',forecast],['📱','QR کد برنامه',qrScreen]]).concat(full?[['🔑','رمز مهمان امروز',guestCodeScreen]]:[])],
+      ['👥 کاربران و درخواست‌ها',[['👥','مدیریت کاربران',users],['📝','درخواست‌های تغییر',reqs,b.req]]]];
+    if(full)G.push(['🍽️ آشپزخانه و رضایت',[['🍽️','منوی روز',menuScreen],['⭐','امتیاز غذا',ratingsScreen],['📅','گزارش ماهانه',monthly],['🍳','پنل آشپزخانه',kitchenHome],['💡','پیشنهادات',sugList]]]);else G[1][1].push(['💡','پیشنهادات',sugList]);
+    G.push(['🙋 حساب من',[['🍛','ثبت غذای من',foodHome],['🗂️','ثبت‌های من',myOrders],['🔑','تغییر رمز من',cp1]]]);
+    if(full)G.push(['⚙️ سامانه',[['🧾','رویدادها',eventsScreen],['🔐','رمز نماینده',repCodeScreen],['🎨','تنظیمات نمایش',displaySettings],['🧪','تست پنل',testPanel]]]);
+    G.forEach(function(s){body.push(el('div','sec2',s[0]));var g=el('div','tiles t3');s[1].forEach(function(x){var t=tile(x[0],x[1],function(){D={};go(x[2]);},x[3]);t.className+=' s';g.appendChild(t);});body.push(g);});
+    page(full?'پنل مدیریت':'پنل مدیر کارفرما',full?'خوش آمدید، '+(S.me.name||fa(S.me.phone)):'محدوده‌ی دسترسی: کارفرما و کارفرما (ایمیدرو)',body,null);};
+  draw({});api('badges',{},draw,function(){});
+}
+function kitchenHome(){
+  var g=el('div','tiles');[['📋','برگه تحویل غذا',delivery],['📊','گزارش و نمودار',report],['🔮','پیش‌بینی پخت',forecast],['🍽️','منوی روز',menuScreen],['⭐','امتیاز غذا',ratingsScreen],['📅','گزارش ماهانه رضایت',monthly],['🔑','تغییر رمز من',cp1],['📱','QR کد برنامه',qrScreen]].forEach(function(x){g.appendChild(tile(x[0],x[1],function(){D={};go(x[2]);}));});
+  var j=tj(),body=[];
+  if(j[2]<=7||j[2]>=28){var y=j[0],m=j[1];if(j[2]<=7){m--;if(!m){m=12;y--;}}
+    body.push(btn('pri','📅 گزارش رضایت ماه '+fa(y+'/'+p2(m))+' آماده است',function(){D={mo:y+'/'+p2(m)};go(monthly);}));}
+  body.push(g);page('پنل آشپزخانه','خوش آمدید',body,null);
+}
+/* ---- برگه تحویل غذا ---- */
+function delivery(){
+  D.dd=D.dd||ds(0);
+  page('برگه تحویل غذا','در حال دریافت...',[],null);
+  api('delivery',{date:D.dd},function(r){
+    var c=page('برگه تحویل غذا','تاریخ: '+fa(r.date),[],null),m=$('m'),g=el('div','cal noprint');
+    [0,1,2,3,4].forEach(function(i){var d=ds(i),b=el('button','dayc'+(d===D.dd?' on':''),fa(d.slice(5)));b.type='button';b.onclick=function(){D.dd=d;delivery();};g.appendChild(b);});
+    c.insertBefore(g,m);
+    var tot={b:0,l:0,d:0},groups={},ks=[];
+    r.list.forEach(function(x){tot.b+=x.b;tot.l+=x.l;tot.d+=x.d;var k=(x.place||'محل مشخص نشده')+' | '+(x.cat===x.comp?lbl(x.cat):lbl(x.cat)+' — '+lbl(x.comp));if(!groups[k]){groups[k]=[];ks.push(k);}groups[k].push(x);});
+    c.insertBefore(el('p','sub ctr','صبحانه '+fa(tot.b)+' | ناهار '+fa(tot.l)+' | شام '+fa(tot.d)),m);
+    var pt={},pk=[];r.list.forEach(function(x){var p=x.place||'محل مشخص نشده';if(!pt[p]){pt[p]=[0,0,0];pk.push(p);}pt[p][0]+=x.b;pt[p][1]+=x.l;pt[p][2]+=x.d;});
+    pk.forEach(function(p){c.insertBefore(el('p','sub ctr','📍 '+p+': صبحانه '+fa(pt[p][0])+' | ناهار '+fa(pt[p][1])+' | شام '+fa(pt[p][2])),m);});
+    ks.sort();
+    if(!r.list.length)c.insertBefore(el('p','sub','برای این روز ثبت تأییدشده‌ای وجود ندارد.'),m);
+    ks.forEach(function(k){var t=el('table');t.innerHTML='<tr><th></th><th>صبحانه</th><th>ناهار</th><th>شام</th></tr>';t.rows[0].cells[0].textContent=k+' ('+fa(groups[k].length)+')';
+      groups[k].forEach(function(x){var tr=el('tr');[x.name,x.b?'✔':'',x.l?'✔':'',x.d?'✔':''].forEach(function(v){tr.appendChild(el('td',null,v));});t.appendChild(tr);});c.insertBefore(t,m);});
+    c.insertBefore(btn('sec noprint','🖨️ چاپ برگه',function(){window.print();}),m);
+    c.insertBefore(btn('sec noprint','⬇️ دانلود اکسل (CSV)',function(){csvDl('delivery-'+r.date.replace(/\//g,'-'),[['دسته','شرکت / واحد','نام','صبحانه','ناهار','شام','محل تحویل']].concat(r.list.map(function(x){return [lbl(x.cat),lbl(x.comp),x.name,x.b,x.l,x.d,x.place||''];})));}),m);
+  },function(e){err(e);});
+}
+/* ---- محل تحویل ثبت‌های قبلی ---- */
+function oldPlace(){page('غذایتان را کجا تحویل می‌گیرید؟','برای ثبت‌های روزهای آینده که محل تحویل ندارند.',[placeNode(function(v){if(busy)return;busy=true;api('setPlace',{place:v},function(){busy=false;store('place',v);goHome();},function(e){busy=false;err(e);});})],null);}
+/* ---- امتیاز وعده‌ها ---- */
+function rateMeals(){
+  page('امتیاز وعده‌های قبلی','در حال دریافت...',[],null);
+  api('myMeals',{},function(l){
+    var c=page('امتیاز وعده‌های قبلی',l.length?'وعده‌های ۷ روز گذشته‌ی خودتان':'در ۷ روز گذشته وعده‌ای برای شما ثبت نشده است.',[],null),m=$('m');
+    l.forEach(function(x){
+      var p=el('div','pcard'),st=el('div','stars'),note=el('input'),n=x.stars,msg=el('div','msg');
+      p.appendChild(el('b',null,fa(x.date)+' — '+MN[x.meal]));note.placeholder='نظر شما درباره‌ی این وعده (اختیاری)';note.value=x.note;note.maxLength=300;
+      var draw=function(){st.innerHTML='';for(var i=1;i<=5;i++)(function(i){var b=el('button',null,i<=n?'⭐':'☆');b.type='button';b.onclick=function(){n=i;draw();};st.appendChild(b);})(i);};draw();
+      p.appendChild(st);p.appendChild(note);p.appendChild(btn('sec',x.stars?'ویرایش امتیاز':'ثبت امتیاز',function(){
+        if(!n){msg.className='msg err';msg.textContent='ابتدا ستاره‌ها را انتخاب کنید.';return;}
+        api('rateMeal',{date:x.date,meal:x.meal,stars:n,note:note.value},function(){msg.className='msg okc';msg.textContent='ثبت شد ✅';},function(e){msg.className='msg err';msg.textContent=e;});}));
+      p.appendChild(msg);c.insertBefore(p,m);
+    });
+  },function(e){err(e);});
+}
+/* ---- گزارش ماهانه رضایت ---- */
+function monthly(){
+  var j=tj();D.mo=D.mo||j[0]+'/'+p2(j[1]);
+  page('گزارش ماهانه رضایت','در حال دریافت...',[],null);
+  api('monthly',{month:D.mo},function(r){
+    var c=page('گزارش ماهانه رضایت',r.monthName+' '+fa(r.month.slice(0,4)),[],null),m=$('m'),add=function(n){c.insertBefore(n,m);};
+    var bar=el('div','noprint');[[-1,'◀ ماه قبل'],[1,'ماه بعد ▶']].forEach(function(x){bar.appendChild(btn('lnk',x[1],function(){var y=+r.month.slice(0,4),mo=+r.month.slice(5)+x[0];if(mo<1){mo=12;y--;}if(mo>12){mo=1;y++;}D.mo=y+'/'+p2(mo);monthly();}));});add(bar);
+    add(rows([['وعده‌های ثبت‌شده','صبحانه '+fa(r.served.b)+' | ناهار '+fa(r.served.l)+' | شام '+fa(r.served.d)],['میانگین رضایت',r.count?fa(r.avg)+' از ۵':'—'],['تعداد رأی',fa(r.count)]].concat(r.meals.map(function(x){return ['رضایت از '+x.name,x.count?fa(x.avg)+' ('+fa(x.count)+' رأی)':'—'];}))));
+    if(r.count){
+      add(el('p','sub',r.dist.map(function(n,i){return fa(i+1)+'⭐: '+fa(n);}).join('  ')));
+      var t=el('table');t.innerHTML='<tr><th>تاریخ و وعده</th><th>غذا</th><th>میانگین</th><th>رأی</th></tr>';
+      r.days.forEach(function(d){var tr=el('tr');[fa(d.date.slice(5))+' '+d.meal,d.food||'—',fa(d.avg),fa(d.count)].forEach(function(v){tr.appendChild(el('td',null,v));});t.appendChild(tr);});add(t);
+      r.notes.forEach(function(x){var p=el('div','pcard');p.appendChild(el('b',null,fa(x.date)+' — '+x.meal+' — '+fa(x.stars)+'⭐'));p.appendChild(el('div',null,x.text));add(p);});
+      add(btn('sec noprint','🖨️ چاپ گزارش',function(){window.print();}));
+    }
+  },function(e){err(e);});
+}
+function report(){
+  page('گزارش و نمودار','در حال دریافت...',[],null);
+  api('report',{date:D.rd||''},function(r){D.rd=r.date;drawReport(r);},function(e){err(e);});
+}
+function drawReport(r){
+  var c=page('گزارش وعده‌های غذایی','روز انتخاب‌شده: '+fa(r.date)+'  (روی ستون‌های نمودار بزنید)',[],null),mx=1;
+  r.days.forEach(function(d){mx=Math.max(mx,d.b,d.l,d.d);});
+  var ch=el('div','chart');r.days.forEach(function(d){var col=el('button','col'+(d.date===r.date?' on':''));col.type='button';var bs=el('div','bars');
+    [['b',d.b],['l',d.l],['d',d.d]].forEach(function(x){var i=el('i','bar '+x[0]);i.style.height=Math.round(x[1]/mx*100)+'%';bs.appendChild(i);});
+    col.appendChild(bs);col.appendChild(el('small',null,fa(d.date.slice(5))));col.onclick=function(){D.rd=d.date;report();};ch.appendChild(col);});
+  var lg=el('div','leg');lg.innerHTML='<span><i style="background:#e0a21b"></i>صبحانه</span><span><i style="background:#18794e"></i>ناهار</span><span><i style="background:#24476b"></i>شام</span>';
+  var st=el('div','stats');[['نفر',r.total.persons],['صبحانه',r.total.b],['ناهار',r.total.l],['شام',r.total.d]].forEach(function(x){var s=el('div','stat');s.appendChild(el('b',null,fa(x[1])));s.appendChild(document.createTextNode(x[0]));st.appendChild(s);});
+  var m=$('m');[ch,lg,st].forEach(function(n){c.insertBefore(n,m);});
+  if(!r.rows.length)c.insertBefore(el('p','sub','برای این روز ثبتی انجام نشده است.'),m);
+  if(r.places.length){var pt=el('table');pt.innerHTML='<tr><th>📍 محل تحویل</th><th>نفر</th><th>صبحانه</th><th>ناهار</th><th>شام</th></tr>';
+    r.places.forEach(function(x){var tr=el('tr');[x.name,fa(x.persons),fa(x.b),fa(x.l),fa(x.d)].forEach(function(v){tr.appendChild(el('td',null,v));});pt.appendChild(tr);});c.insertBefore(pt,m);}
+  CATS.concat([{k:'مهمان',ic:'🧑‍🤝‍🧑'}]).forEach(function(k){var rs=r.rows.filter(function(x){return x.cat===k.k;});if(!rs.length)return;
+    var t=el('table');t.innerHTML='<tr><th>'+k.ic+' '+lbl(k.k)+'</th><th>نفر</th><th>صبحانه</th><th>ناهار</th><th>شام</th></tr>';
+    rs.forEach(function(x){var tr=el('tr');[lbl(x.comp),x.persons,x.b,x.l,x.d].forEach(function(v,i){tr.appendChild(el('td',null,i?fa(v):v));});t.appendChild(tr);});c.insertBefore(t,m);});
+  var pb=btn('sec','🖨️ چاپ گزارش',function(){window.print();});pb.className+=' noprint';c.insertBefore(pb,m);
+  c.insertBefore(btn('sec noprint','⬇️ دانلود اکسل (CSV)',function(){csvDl('report-'+r.date.replace(/\//g,'-'),[['دسته','شرکت / واحد','نفر','صبحانه','ناهار','شام']].concat(r.rows.map(function(x){return [lbl(x.cat),lbl(x.comp),x.persons,x.b,x.l,x.d];})));}),m);
+}
+function users(){
+  page('مدیریت کاربران','در حال دریافت...',[],null);
+  api('users',{},function(l){
+    var c=page('مدیریت کاربران',fa(l.length)+' کاربر',[],null),q=el('input');q.placeholder='جستجوی نام یا شماره...';var box=el('div');
+    var draw=function(){box.innerHTML='';var s=en(q.value).trim();l.filter(function(u){return !s||(u.name+u.phone+u.company).indexOf(s)>=0;}).forEach(function(u){
+      var b=el('button','ucard');b.type='button';b.appendChild(el('b',null,(u.name||'(بدون نام)')+'  '+fa(u.phone)));b.appendChild(el('br'));
+      b.appendChild(el('span','bdg',ROLE[u.role]||u.role));b.appendChild(el('span','bdg '+(u.status==='ACTIVE'?'g':'r'),ST[u.status]||u.status));
+      b.appendChild(document.createTextNode([lbl(u.category),u.company,u.unit].filter(Boolean).join(' - ')));b.onclick=function(){D.u=u;go(userDetail);};box.appendChild(b);});};
+    q.oninput=draw;draw();var m=$('m');c.insertBefore(q,m);c.insertBefore(box,m);
+    c.insertBefore(btn('sec noprint','⬇️ دانلود فهرست کاربران (CSV)',function(){csvDl('users',[['نام','شماره','دسته','شرکت','واحد','نقش','وضعیت','حضور شبانه','آخرین ورود']].concat(l.map(function(u){return [u.name,u.phone,lbl(u.category),u.company,u.unit,ROLE[u.role]||u.role,ST[u.status]||u.status,u.night,u.last];})));}),m);
+  },function(e){err(e);});
+}
+function userDetail(){
+  var u=D.u,self=u.phone===S.me.phone,c=page(u.name||fa(u.phone),'',[rows([['شماره',fa(u.phone)],['دسته',lbl(u.category)||'-'],['شرکت / واحد',u.company||u.unit||'-'],['حضور شبانه',u.night||'-'],['نوع حضور',u.stay==='خیر'?'هیچ‌کدام':u.stay||'-'],['نقش',ROLE[u.role]||u.role],['وضعیت',ST[u.status]||u.status]])],null),m=$('m');
+  var act=function(label,cls,p,after){c.insertBefore(btn(cls,label,function(){if(busy)return;busy=true;api(p.pw?'resetPw':'setUser',p,function(r){busy=false;if(r&&r.pw){err('');m.className='msg okc';m.textContent='رمز موقت: '+r.pw+' (به کاربر اعلام کنید)';}else{m.className='msg okc';m.textContent='انجام شد ✅';}if(after)after();},function(e){busy=false;err(e);});}),m);};
+  c.insertBefore(btn('sec','✏️ ویرایش نام',function(){D.nu=u;D.nv=u.name||'';go(nameEdit);}),m);
+  if(S.me.role==='ADMIN')c.insertBefore(btn('sec','🛠️ ویرایش مشخصات (دسته، شرکت/واحد، نام)',function(){D.eu=u;D.ef=null;go(profEdit);}),m);
+  if(self)return;
+  if(u.status!=='ACTIVE')act('✅ فعال‌سازی حساب','pri',{phone:u.phone,status:'ACTIVE'},function(){u.status='ACTIVE';});else act('⛔ غیرفعال‌سازی حساب','dng',{phone:u.phone,status:'DISABLED'},function(){u.status='DISABLED';});
+  act('🔑 صدور رمز موقت','sec',{phone:u.phone,pw:1});
+  if(S.me.role==='ADMIN'&&u.role==='EMPLOYEE')act('🏢 تبدیل به مدیر کارفرما','sec',{phone:u.phone,role:'EMPLOYER_ADMIN'});
+  if(S.me.role==='ADMIN'&&u.role==='EMPLOYEE')act('🍳 تبدیل به آشپزخانه','sec',{phone:u.phone,role:'KITCHEN'});
+  if(S.me.role==='ADMIN'&&u.role!=='EMPLOYEE')act('👤 تبدیل به کاربر عادی','sec',{phone:u.phone,role:'EMPLOYEE'});
+  if(S.me.role==='ADMIN'&&u.role!=='ADMIN'){
+    c.insertBefore(confirmBtn('dng','🗑️ حذف کاربر (ثبت‌های آینده هم پاک می‌شود)','برای حذف نهایی دوباره بزنید',function(){if(busy)return;busy=true;api('deleteUser',{phone:u.phone},function(r){busy=false;D.u=null;back();},function(e){busy=false;err(e);});}),m);
+    c.insertBefore(confirmBtn('dng','🗑️ حذف کاربر با تمام سابقه‌ی غذای گذشته','حذف کامل و غیرقابل بازگشت؛ دوباره بزنید',function(){if(busy)return;busy=true;api('deleteUser',{phone:u.phone,history:1},function(r){busy=false;D.u=null;back();},function(e){busy=false;err(e);});}),m);
+  }
+  if(u.night!=='بله')act('🌙 ثبت حضور شبانه (بله)','sec',{phone:u.phone,night:'بله'});else act('☀️ ثبت عدم حضور شبانه (خیر)','sec',{phone:u.phone,night:'خیر'});
+}
+function profEdit(){
+  var u=D.eu;if(!D.ef||D.ef.phone!==u.phone)D.ef={phone:u.phone,category:u.category||'',name:u.name||'',company:u.company||'',unit:u.unit||''};
+  var f=D.ef,h=el('div');
+  var sel=function(opts,cur,on){var x=el('select');x.style.width='100%';var o0=el('option',null,'— انتخاب کنید —');o0.value='';x.appendChild(o0);opts.forEach(function(k){var o=el('option',null,lbl(k));o.value=k;if(k===cur)o.selected=true;x.appendChild(o);});x.onchange=function(){on(x.value);};return x;};
+  var draw=function(){h.innerHTML='';
+    h.appendChild(el('label',null,'دسته'));
+    h.appendChild(sel(CATS.map(function(x){return x.k;}),f.category,function(v){f.category=v;f.unit='';if(v!=='پیمانکار')f.company='';draw();}));
+    h.appendChild(el('label',null,'نام و نام خانوادگی'));var ni=el('input');ni.value=f.name;ni.oninput=function(){f.name=ni.value;};h.appendChild(ni);
+    var cm=catMeta(f.category);
+    if(cm&&cm.units){h.appendChild(el('label',null,'واحد'));h.appendChild(sel(cm.units,f.unit,function(v){f.unit=v;}));}
+    if(f.category==='پیمانکار'){h.appendChild(el('label',null,'زیرشاخه / شرکت پیمانکاری'));
+      var row=el('div','chips'),ci=el('input');ci.value=f.company;ci.placeholder='نام شرکت پیمانکاری';
+      var mark=function(){[].forEach.call(row.children,function(x){x.className=(x.textContent===f.company?'pri':'sec');});};
+      SUBC.forEach(function(n){var b=btn('sec',n,function(){f.company=n;ci.value=n;mark();});b.style.flex='1';b.style.margin='3px';row.appendChild(b);});
+      ci.oninput=function(){f.company=ci.value;mark();};h.appendChild(row);h.appendChild(ci);mark();}
+  };
+  draw();
+  page('ویرایش مشخصات',fa(u.phone),[h],'ذخیره',function(b){
+    if(!f.category)return err('دسته را انتخاب کنید.');if((f.name||'').trim().length<3)return err('نام و نام خانوادگی را وارد کنید.');
+    busy=true;b.disabled=true;
+    api('setUser',{phone:u.phone,category:f.category,name:f.name.trim(),company:f.company||'',unit:f.unit||''},function(){busy=false;u.category=f.category;u.name=f.name.trim();u.company=f.company||'';u.unit=f.unit||'';D.ef=null;back();},function(e){busy=false;b.disabled=false;err(e);});});
+}
+function nameEdit(){page('ویرایش نام','نام جدید را وارد نمایید.',[inp('nv','نام و نام خانوادگی')],'ذخیره',function(b){
+  var n=(D.nv||'').trim();if(n.length<2)return err('نام واردشده معتبر نیست.');busy=true;b.disabled=true;
+  api('setUser',{phone:D.nu.phone,name:n},function(){busy=false;D.nu.name=n;if(D.nu.phone===S.me.phone){S.me.name=n;buildMenu();}back();},function(e){busy=false;b.disabled=false;err(e);});});}
+function reqs(){
+  page('درخواست‌های تغییر مشخصات','در حال دریافت...',[],null);
+  api('requests',{},function(l){
+    var c=page('درخواست‌های تغییر مشخصات',l.length?'':'درخواستی در انتظار نیست.',[],null),m=$('m');
+    l.forEach(function(x){var p=el('div','pcard');p.appendChild(el('b',null,x.oldName+'  '+fa(x.phone)));p.appendChild(el('small','plq','زمان درخواست: '+fa(x.time)));
+      var cur=x.cur||{},ch=0;[['دسته','category'],['نام','name'],['شرکت','company'],['واحد','unit']].forEach(function(f){var o=(cur[f[1]]||''),n=(x[f[1]]||'');if(o===n)return;ch++;var d=el('div','dif');d.appendChild(el('b',null,f[0]+':'));d.appendChild(el('span','o',f[1]==='category'?lbl(o)||'—':o||'—'));d.appendChild(document.createTextNode('←'));d.appendChild(el('span','n',f[1]==='category'?lbl(n)||'—':n||'—'));p.appendChild(d);});
+      if(!ch)p.appendChild(el('div','sub','بدون تفاوت با مشخصات فعلی'));
+      [['✅ تأیید','pri',1],['رد','dng',0]].forEach(function(a){p.appendChild(btn(a[1],a[0],function(){if(busy)return;busy=true;api('decide',{id:x.id,phone:x.phone,ok:a[2]},function(){busy=false;reqs();},function(e){busy=false;err(e);});}));});c.insertBefore(p,m);});
+  },function(e){err(e);});
+}
+function newUsers(){
+  page('تأیید ثبت‌نام‌ها','در حال دریافت...',[],null);
+  api('users',{},function(l){var q=l.filter(function(u){return u.status==='PENDING';});
+    var c=page('تأیید ثبت‌نام‌ها',q.length?fa(q.length)+' حساب در انتظار تأیید':'حساب جدیدی در انتظار نیست.',[],null),m=$('m');
+    if(S.me.role==='ADMIN'&&q.length>1)c.insertBefore(confirmBtn('pri','✅ تأیید همه ('+fa(q.length)+' نفر)','برای تأیید همه دوباره بزنید',function(){if(busy)return;busy=true;api('approveAll',{},function(r){busy=false;newUsers();},function(e){busy=false;err(e);});}),m);
+    q.forEach(function(u){var p=el('div','pcard');p.appendChild(el('b',null,(u.name||'⚠️ مشخصات وارد نشده')+'  '+fa(u.phone)));if(u.category)p.appendChild(el('div',null,[lbl(u.category),u.company,u.unit].filter(Boolean).join(' - ')));p.appendChild(el('div',null,'نوع حضور: '+(u.stay==='خیر'?'هیچ‌کدام':u.stay||u.night||'-')));
+      if(S.me.role==='ADMIN')p.appendChild(btn('sec','🛠️ ویرایش مشخصات',function(){D.eu=u;D.ef=null;go(profEdit);}));
+      [['✅ فعال‌سازی','pri','ACTIVE'],['رد','dng','DISABLED']].forEach(function(a){p.appendChild(btn(a[1],a[0],function(){if(busy)return;busy=true;api('setUser',{phone:u.phone,status:a[2]},function(){busy=false;newUsers();},function(e){busy=false;err(e);});}));});c.insertBefore(p,m);});
+  },function(e){err(e);});
+}
+function menuScreen(){
+  D.md=D.md||ds(0);
+  var ib=inp('mb','🌅 صبحانه'),il=inp('ml','🍛 ناهار'),ih=inp('mdn','🌙 شام');
+  var c=page('منوی غذا','روز را انتخاب کنید و منوی هر وعده را بنویسید.',[],'ذخیره منو',function(b){busy=true;b.disabled=true;api('menuSet',{date:D.md,b:D.mb||'',l:D.ml||'',d:D.mdn||''},function(){busy=false;b.disabled=false;var m=$('m');m.className='msg okc';m.textContent='منو ذخیره شد ✅';},function(e){busy=false;b.disabled=false;err(e);});}),m=$('m'),g=el('div','cal');
+  for(var i=0;i<7;i++)(function(d){var b=el('button','dayc'+(d===D.md?' on':''),fa(d.slice(5)));b.type='button';b.onclick=function(){D.md=d;D.mb=D.ml=D.mdn='';menuScreen();};g.appendChild(b);})(ds(i));
+  c.insertBefore(g,m);[ib,il,ih].forEach(function(x){c.insertBefore(x,m);});
+  api('menuGet',{date:D.md},function(r){D.mb=r.b;D.ml=r.l;D.mdn=r.d;ib.value=r.b;il.value=r.l;ih.value=r.d;},function(){});
+}
+function ratingsScreen(){
+  page('امتیاز غذا','در حال دریافت...',[],null);
+  api('ratings',{},function(r){var c=page('امتیاز غذا','میانگین ۷ روز اخیر: '+fa(r.avg)+' از ۵ ('+fa(r.count)+' رأی)',[],null),m=$('m'),t=el('table');
+    t.innerHTML='<tr><th>تاریخ</th><th>میانگین</th><th>تعداد رأی</th></tr>';
+    r.days.slice().reverse().forEach(function(d){var tr=el('tr');[fa(d.date),d.count?'⭐ '+fa(d.avg):'—',fa(d.count)].forEach(function(x){tr.appendChild(el('td',null,x));});t.appendChild(tr);});c.insertBefore(t,m);
+  },function(e){err(e);});
+}
+function sug(){
+  var t=el('textarea');t.placeholder='نظر یا پیشنهاد خود را بنویسید...';t.maxLength=1000;t.value=D.sg||'';t.oninput=function(){D.sg=t.value;};
+  page('پیشنهادات و نظرات','نظر شما برای مدیر سامانه ارسال می‌شود.',[t],'ارسال',function(b){
+    if((D.sg||'').trim().length<3)return err('متن پیشنهاد را بنویسید.');
+    busy=true;b.disabled=true;api('suggest',{text:D.sg},function(){busy=false;D={};root(function(){info('ممنون از شما 🙏','پیشنهاد شما ثبت شد.','بازگشت',function(){start(S.me);});});},function(e){busy=false;b.disabled=false;err(e);});});
+}
+function sugList(){
+  page('پیشنهادات دریافتی','در حال دریافت...',[],null);
+  api('suggestions',{},function(l){
+    var c=page('پیشنهادات دریافتی',l.length?fa(l.length)+' مورد (جدیدترین در بالا)':'هنوز پیشنهادی ثبت نشده است.',[],null),m=$('m');
+    l.forEach(function(x){var p=el('div','pcard');p.appendChild(el('b',null,(x.name||'بدون نام')+'  '+fa(x.phone)+(x.cat?' — '+lbl(x.cat):'')));p.appendChild(el('div',null,x.text));p.appendChild(el('small',null,fa(x.time)));c.insertBefore(p,m);});
+  },function(e){err(e);});
+}
+/* ---- تست پنل (فقط مدیر کل؛ فقط مشاهده) ---- */
+function tbar(){var b=$('tb');if(!b)return;b.innerHTML='';if(!S.test){b.hidden=true;return;}b.hidden=false;b.appendChild(el('span',null,'🧪 حالت تست — '+(S.tdesc||'')+' — چیزی ذخیره نمی‌شود'));b.appendChild(btn('','↩ خروج از تست',exitTest));}
+function testEnter(r,desc,then){if(!S.real)S.real={token:S.token,me:S.me};S.token=r.token;S.me=r.me;S.test=true;S.tdesc=desc;D={};buildMenu();tbar();then();}
+function exitTest(){if(S.test&&S.token)api('logout',{},function(){},function(){});if(S.real){S.token=S.real.token;S.me=S.real.me;}S.real=null;S.test=false;S.tdesc='';D={};busy=false;buildMenu();tbar();start(S.me);}
+function testPanel(){
+  D.tn=D.tn||'بله';
+  var list=CATS.map(function(c){return ['E|'+c.k,lbl(c.k),c.ic,'کاربر عادی'+(c.units?' — با انتخاب واحد':'')];}).concat([['K|','آشپزخانه','🍳','پنل آشپزخانه'],['M|','مدیر کارفرما','🏢','پنل مدیر (فقط دو دسته‌ی کارفرما)'],['A|','مدیر کل','🛠️','همه‌ی بخش‌های مدیریت'],['R|','مراحل ثبت‌نام','📝','ثبت‌نام آزمایشی؛ چیزی ذخیره نمی‌شود']]);
+  var tg=btn('sec','🌙 حضور شبانه (فعال بودن شام): '+D.tn+' — برای تغییر بزنید',function(){D.tn=D.tn==='بله'?'خیر':'بله';testPanel();});
+  page('تست پنل','بدون شماره و رمز، به‌جای هر نقش یا دسته وارد شوید و همه‌ی بخش‌ها را ببینید. ثبت غذا هم آزمایشی است و ذخیره نمی‌شود.',[tg,choices(list,'tsel',function(v){var p=v.split('|'),c=catMeta(p[1]);if(p[0]==='E'&&c&&c.units)go(testUnit);else startTest();})],null);
+}
+function testUnit(){var c=catMeta(D.tsel.split('|')[1]);page('واحد را انتخاب کنید',lbl(c.k),[choices(c.units.map(function(u){return [u,u,'🏷️'];}),'tu',function(){startTest();})],null);}
+function startTest(){
+  var p=(D.tsel||'').split('|'),k=p[0],cat=p[1]||'',role={E:'EMPLOYEE',K:'KITCHEN',M:'EMPLOYER_ADMIN',A:'ADMIN',R:'EMPLOYEE'}[k];
+  if(k==='R')cat='شرکت';
+  var unit=k==='E'?(D.tu||''):'',night=D.tn||'بله',desc={E:lbl(cat)+(unit?' — '+unit:''),K:'آشپزخانه',M:'مدیر کارفرما',A:'مدیر کل',R:'مراحل ثبت‌نام'}[k];
+  if(busy)return;busy=true;err('در حال ورود به حالت تست...');
+  api('testStart',{role:role,category:cat,unit:unit,night:night},function(r){busy=false;testEnter(r,desc,function(){if(k==='R'){D={};root(reg1);}else start(r.me);});},function(e){busy=false;err(e);});
+}
+/* ---- نصب اپ روی گوشی ---- */
+function installApp(){
+  var c=page('نصب اپ روی گوشی','با چند ثانیه کار، آیکن سامانه روی صفحه‌ی گوشی ساخته می‌شود و مثل یک اپ باز می‌شود.',[],null),m=$('m');
+  [['📱 اندروید (کروم)','۱) منوی سه‌نقطه‌ی بالای کروم را بزنید.  ۲) «Add to Home screen» یا «افزودن به صفحه‌ی اصلی» را انتخاب کنید.  ۳) «Install» را بزنید.'],
+   ['🍎 آیفون (سافاری)','۱) دکمه‌ی اشتراک‌گذاری (مربع با فلش رو به بالا) را بزنید.  ۲) «Add to Home Screen» را انتخاب کنید.  ۳) «Add» را بزنید.'],
+   ['💬 داخل بله','ربات سامانه را در بله باز کنید و دکمه‌ی «🌐 سایت» را بزنید؛ سامانه داخل خود بله مثل اپ باز می‌شود.'],
+   ['🖥️ ویندوز (کروم یا اج)','روی آیکن نصب در نوار آدرس کلیک کنید، یا از منوی مرورگر «Install app» را بزنید تا سامانه در پنجره‌ی جدا و تمام‌صفحه باز شود.']
+  ].forEach(function(x){var p=el('div','pcard');p.appendChild(el('b',null,x[0]));p.appendChild(el('div',null,x[1]));c.insertBefore(p,m);});
+}
+/* ---- شروع ---- */
+buildMenu();
+applyDisplay();
+var tk=store('token');
+if(tk){S.token=tk;api('me',{},function(me){start(me);},function(){store('token',null);S.token=null;root(welcome);});}
+else if(store('rt')){doResume(function(d){start(d.me);},function(){root(welcome);});}
+else{root(welcome);try{if(new URLSearchParams(location.search).get('reg')&&!S.token){D={};go(reg1);}}catch(e){}}
+})();
+</script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){});});}</script></body></html>
